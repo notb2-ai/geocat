@@ -29,9 +29,9 @@
     "headhunter",
     "skyeng"
   ],
-  "source_bytes": 90095067,
+  "source_bytes": 90360126,
   "output_bytes": 77795,
-  "output_sha256": "f1520a34357be1489912408d20ce7e570b43712bc1a183de5404100971f070c5",
+  "output_sha256": "1c732eb47152abc069fa09f1647483a2d96cff836e6232c340b47c1ee0d4f69c",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -52,10 +52,10 @@
     "superjob.ru"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202611271258",
-  "published_at": "2026-11-27T12:59:33Z",
-  "source_sha256": "80f120293a721f1fb8cb8c94a07d4606eb5e98410af07270f73acfdaf4209d12",
-  "source_asset_id": 800510134,
+  "release_tag": "202611281210",
+  "published_at": "2026-11-28T12:11:36Z",
+  "source_sha256": "3b524e2629e03155ccb7128d3203bd7dec64188b89a31c54120d44464ba01c63",
+  "source_asset_id": 804436552,
   "builder_sha256": "d65481ec1618702dcc0d1c6311aa352608f9743a13102946cc20b3bf4028f3e4",
   "category_counts": {
     "ru-available-only-inside": 434,
