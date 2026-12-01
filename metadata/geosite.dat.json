@@ -29,9 +29,9 @@
     "headhunter",
     "skyeng"
   ],
-  "source_bytes": 11845227,
-  "output_bytes": 77795,
-  "output_sha256": "28470a9d795e918df4e9cbe92deb57391d2145cf925e487ee763f5d400cd8c00",
+  "source_bytes": 90367972,
+  "output_bytes": 77812,
+  "output_sha256": "e4f6d0fa22699ba1c05a990d416ef7105015d2ccb7a4cb4202ac6364bceef122",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -49,13 +49,14 @@
     "superjob.com",
     "skillbox.com",
     "geekbrains.com",
-    "superjob.ru"
+    "superjob.ru",
+    "netmonet.co"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202611301414",
-  "published_at": "2026-11-30T14:14:37Z",
-  "source_sha256": "564fd4758f2d541c1801de3087266b693600df97dadb6233999289d7af9384b2",
-  "source_asset_id": 812967740,
+  "release_tag": "202612010559",
+  "published_at": "2026-12-01T06:00:41Z",
+  "source_sha256": "74d504b8ddcd030b81b3179a7bad4ae11433a458f28a0e10a42a191a80982691",
+  "source_asset_id": 816022196,
   "builder_sha256": "d65481ec1618702dcc0d1c6311aa352608f9743a13102946cc20b3bf4028f3e4",
   "category_counts": {
     "ru-available-only-inside": 434,
@@ -85,7 +86,7 @@
     "sber": 100,
     "headhunter": 8,
     "skyeng": 2,
-    "geocat-ru": 2011
+    "geocat-ru": 2012
   },
-  "rule_count": 4072
+  "rule_count": 4073
 }

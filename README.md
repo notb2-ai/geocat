@@ -143,7 +143,7 @@ ru
 </details>
 
 <details>
-<summary>Ручные домены geocat-ru — 17</summary>
+<summary>Ручные домены geocat-ru — 18</summary>
 
 ```text
 dom.ru
@@ -163,6 +163,7 @@ superjob.com
 skillbox.com
 geekbrains.com
 superjob.ru
+netmonet.co
 ```
 
 </details>
