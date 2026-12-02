@@ -1,22 +1,29 @@
 # GeoCat — статус обновлений
 
-Последняя успешная проверка: **01.12.2026 16:44:03 МСК**.
+Последняя успешная проверка: **02.12.2026 14:46:37 МСК**.
 
 | Файл | Статус |
 |---|---|
 | geosite.dat | 🆕 Обновлён |
 | geoip.dat | ✅ Проверен — изменений нет |
 
-**Последнее изменение правил:** [01.12.2026 16:44:03 МСК · GeoSite +1](https://github.com/notb2-ai/geocat/actions/runs/46659430591)
+**Последнее изменение правил:** [02.12.2026 14:46:37 МСК · GeoSite +2](https://github.com/notb2-ai/geocat/actions/runs/46874489479)
 
 ## 🔍 Что изменилось
 
-**`geosite.dat`**: добавлено **1**, удалено **0**.
+**`geosite.dat`**: добавлено **2**, удалено **0**.
 
 <details>
-<summary><code>geocat-ru</code>: +1 / −0 (было 2011, стало 2012)</summary>
+<summary><code>mailru-group</code>: +1 / −0 (было 300, стало 301)</summary>
 
-- ➕ <code>domain:netmonet.co</code>
+- ➕ <code>domain:yclients.ru</code>
+
+</details>
+
+<details>
+<summary><code>geocat-ru</code>: +1 / −0 (было 2012, стало 2013)</summary>
+
+- ➕ <code>domain:yclients.ru</code>
 
 </details>
 

@@ -1,5 +1,5 @@
 {
-  "source_categories": 1568,
+  "source_categories": 1570,
   "selected_categories": [
     "ru-available-only-inside",
     "category-bank-ru",
@@ -29,9 +29,9 @@
     "headhunter",
     "skyeng"
   ],
-  "source_bytes": 90367972,
-  "output_bytes": 77812,
-  "output_sha256": "e4f6d0fa22699ba1c05a990d416ef7105015d2ccb7a4cb4202ac6364bceef122",
+  "source_bytes": 90949293,
+  "output_bytes": 77846,
+  "output_sha256": "5beaece646521df3f34a29204bb09810d67c874375b6bde3345ac2dab426b73b",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -53,10 +53,10 @@
     "netmonet.co"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612010559",
-  "published_at": "2026-12-01T06:00:41Z",
-  "source_sha256": "74d504b8ddcd030b81b3179a7bad4ae11433a458f28a0e10a42a191a80982691",
-  "source_asset_id": 816022196,
+  "release_tag": "202612020708",
+  "published_at": "2026-12-02T07:09:45Z",
+  "source_sha256": "62d8a7d54eb60e0d370bc842519e7d4e3ee200e6e3c6a8361c90d42d879a98e5",
+  "source_asset_id": 821070420,
   "builder_sha256": "d65481ec1618702dcc0d1c6311aa352608f9743a13102946cc20b3bf4028f3e4",
   "category_counts": {
     "ru-available-only-inside": 434,
@@ -65,7 +65,7 @@
     "category-retail-ru": 82,
     "category-entertainment-ru": 35,
     "yandex": 155,
-    "mailru-group": 300,
+    "mailru-group": 301,
     "category-ai-ru": 13,
     "category-medicine-ru": 45,
     "category-travel-ru": 25,
@@ -86,7 +86,7 @@
     "sber": 100,
     "headhunter": 8,
     "skyeng": 2,
-    "geocat-ru": 2012
+    "geocat-ru": 2013
   },
-  "rule_count": 4073
+  "rule_count": 4075
 }
