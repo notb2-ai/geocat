@@ -1,5 +1,5 @@
 {
-  "source_categories": 1570,
+  "source_categories": 1571,
   "selected_categories": [
     "ru-available-only-inside",
     "category-bank-ru",
@@ -29,9 +29,9 @@
     "headhunter",
     "skyeng"
   ],
-  "source_bytes": 90949293,
+  "source_bytes": 91302511,
   "output_bytes": 77846,
-  "output_sha256": "5beaece646521df3f34a29204bb09810d67c874375b6bde3345ac2dab426b73b",
+  "output_sha256": "2fa795961712629aa1488c71965b70217b708b0d4a3d92e377815f83d1522861",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -53,10 +53,10 @@
     "netmonet.co"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612020708",
-  "published_at": "2026-12-02T07:09:45Z",
-  "source_sha256": "62d8a7d54eb60e0d370bc842519e7d4e3ee200e6e3c6a8361c90d42d879a98e5",
-  "source_asset_id": 821070420,
+  "release_tag": "202612031155",
+  "published_at": "2026-12-03T11:56:30Z",
+  "source_sha256": "0f1f3348a51e567508aa928f438554c596da7e6af6191b50582997817340ba31",
+  "source_asset_id": 826982956,
   "builder_sha256": "d65481ec1618702dcc0d1c6311aa352608f9743a13102946cc20b3bf4028f3e4",
   "category_counts": {
     "ru-available-only-inside": 434,
