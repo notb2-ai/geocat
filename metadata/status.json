@@ -1,32 +1,32 @@
 {
-  "checked_at": "2026-12-04T21:21:21+00:00",
-  "checked_at_moscow": "05.12.2026 00:21:21 МСК",
+  "checked_at": "2026-12-04T21:28:08+00:00",
+  "checked_at_moscow": "05.12.2026 00:28:08 МСК",
   "release": "202612041815",
-  "seconds": 7.275,
+  "seconds": 0.488,
   "files": [
     {
       "file": "geosite.dat",
-      "state": "updated",
-      "previous_release": "202612031155",
+      "state": "unchanged",
+      "previous_release": "202612041815",
       "release": "202612041815",
-      "previous_sha256": "2fa795961712629aa1488c71965b70217b708b0d4a3d92e377815f83d1522861",
+      "previous_sha256": "db6ca86c1cae2c79e844c6061ffa4dbd9ec9368176b855c66d890ff33738ee3f",
       "sha256": "db6ca86c1cae2c79e844c6061ffa4dbd9ec9368176b855c66d890ff33738ee3f",
       "bytes": 78834,
       "rules": 4132,
-      "download_skipped": false,
-      "seconds": 6.987
+      "download_skipped": true,
+      "seconds": 0.105
     },
     {
       "file": "geoip.dat",
-      "state": "source_updated",
-      "previous_release": "202612031155",
+      "state": "unchanged",
+      "previous_release": "202612041815",
       "release": "202612041815",
       "previous_sha256": "d1d0461b4bd8d4a36ea3ca5e9ab10fc5c50715915565faef6918b169995671a0",
       "sha256": "d1d0461b4bd8d4a36ea3ca5e9ab10fc5c50715915565faef6918b169995671a0",
       "bytes": 401438,
       "rules": 25479,
-      "download_skipped": false,
-      "seconds": 1.281
+      "download_skipped": true,
+      "seconds": 0.156
     }
   ]
 }
