@@ -1,151 +1,84 @@
 # GeoCat — статус обновлений
 
-Последняя успешная проверка: **03.12.2026 18:50:57 МСК**.
+Последняя успешная проверка: **05.12.2026 00:21:21 МСК**.
 
 | Файл | Статус |
 |---|---|
 | geosite.dat | 🆕 Обновлён |
-| geoip.dat | 🆕 Обновлён |
+| geoip.dat | ✅ Проверен — изменений нет |
 
-**Последнее изменение правил:** [03.12.2026 18:50:57 МСК · GeoIP +79 / −49](https://github.com/notb2-ai/geocat/actions/runs/47143432983)
+**Последнее изменение правил:** [05.12.2026 00:21:21 МСК · GeoSite +57](https://github.com/notb2-ai/geocat/actions/runs/47427753702)
 
 ## 🔍 Что изменилось
 
-**`geosite.dat`**: бинарный файл изменился, но состав правил не изменился.
-
-**`geoip.dat`**: добавлено **79**, удалено **49**.
+**`geosite.dat`**: добавлено **57**, удалено **0**.
 
 <details>
-<summary><code>ru</code>: +79 / −49 (было 25421, стало 25451)</summary>
+<summary><code>category-bank-ru</code>: +1 / −0 (было 358, стало 359)</summary>
 
-- ➕ <code>104.156.149.0/24</code>
-- ➕ <code>109.122.16.0/24</code>
-- ➕ <code>132.243.193.0/24</code>
-- ➕ <code>136.234.172.0/23</code>
-- ➕ <code>136.234.175.0/24</code>
-- ➕ <code>136.234.178.0/23</code>
-- ➕ <code>136.234.181.0/24</code>
-- ➕ <code>153.52.77.0/24</code>
-- ➕ <code>153.80.50.0/24</code>
-- ➕ <code>153.80.53.0/24</code>
-- ➕ <code>153.80.55.0/24</code>
-- ➕ <code>153.80.58.0/24</code>
-- ➕ <code>153.80.69.0/24</code>
-- ➕ <code>153.80.71.0/24</code>
-- ➕ <code>153.80.75.0/24</code>
-- ➕ <code>153.80.83.0/24</code>
-- ➕ <code>154.200.241.0/24</code>
-- ➕ <code>154.200.28.0/22</code>
-- ➕ <code>154.200.32.0/22</code>
-- ➕ <code>154.200.44.0/23</code>
-- ➕ <code>154.200.90.0/23</code>
-- ➕ <code>154.86.117.0/24</code>
-- ➕ <code>154.86.122.0/24</code>
-- ➕ <code>154.86.7.0/24</code>
-- ➕ <code>170.168.10.0/24</code>
-- ➕ <code>170.168.119.0/24</code>
-- ➕ <code>170.168.8.0/23</code>
-- ➕ <code>171.22.236.0/22</code>
-- ➕ <code>177.122.96.0/24</code>
-- ➕ <code>177.166.211.0/24</code>
-- ➕ <code>178.171.82.0/24</code>
-- ➕ <code>179.254.106.0/24</code>
-- ➕ <code>181.202.0.0/16</code>
-- ➕ <code>189.74.109.0/24</code>
-- ➕ <code>189.74.110.0/23</code>
-- ➕ <code>194.28.156.0/24</code>
-- ➕ <code>201.8.88.0/24</code>
-- ➕ <code>209.161.106.0/24</code>
-- ➕ <code>2a05:2dc0::/29</code>
-- ➕ <code>2a0b:4e07:6301::/48</code>
-- ➕ <code>2a0c:9e05:7000::/37</code>
-- ➕ <code>2a0d:d940:20::/43</code>
-- ➕ <code>2a0d:d940:a020::/48</code>
-- ➕ <code>2a13:9500:1e4:127b::/64</code>
-- ➕ <code>2a13:9500:1e4:13a8::/64</code>
-- ➕ <code>2a13:9500:1e4:1417::/64</code>
-- ➕ <code>2a13:9500:1e4:1474::/64</code>
-- ➕ <code>2a13:9500:1e4:1669::/64</code>
-- ➕ <code>2a13:9500:1e4:1690::/64</code>
-- ➕ <code>2a13:9500:1e4:1851::/64</code>
-- ➕ <code>2a13:9500:1e4:18c9::/64</code>
-- ➕ <code>2a13:9500:1e4:590::/64</code>
-- ➕ <code>2a13:9500:1e4:59d::/64</code>
-- ➕ <code>2a13:9500:1e4:7ab::/64</code>
-- ➕ <code>2a13:9500:1e4:7b3::/64</code>
-- ➕ <code>2a13:9500:1e4:7ed::/64</code>
-- ➕ <code>2a13:9500:1e4:811::/64</code>
-- ➕ <code>2a13:9500:1e4:94c::/64</code>
-- ➕ <code>2a13:9500:1e4:970::/64</code>
-- ➕ <code>2a13:9500:1e4:ab7::/64</code>
-- ➕ <code>2a13:9500:1e4:cc2::/64</code>
-- ➕ <code>2a13:9500:1e4:ccc::/64</code>
-- ➕ <code>2a13:9500:1e4:d2a::/64</code>
-- ➕ <code>2a13:9500:1e4:dfc::/64</code>
-- ➕ <code>45.133.235.0/24</code>
-- ➕ <code>45.201.6.0/23</code>
-- ➕ <code>45.93.215.0/24</code>
-- ➕ <code>48.103.177.0/24</code>
-- ➕ <code>62.233.46.0/23</code>
-- ➕ <code>80.64.104.0/24</code>
-- ➕ <code>80.64.105.0/25</code>
-- ➕ <code>80.64.105.128/26</code>
-- ➕ <code>80.64.105.192/27</code>
-- ➕ <code>80.64.105.224/28</code>
-- ➕ <code>80.64.105.240/29</code>
-- ➕ <code>85.140.0.0/14</code>
-- ➕ <code>87.232.106.0/24</code>
-- ➕ <code>91.215.198.0/23</code>
-- ➕ <code>91.228.202.0/24</code>
-- ➖ <code>136.234.172.0/24</code>
-- ➖ <code>140.233.178.0/23</code>
-- ➖ <code>151.245.251.0/24</code>
-- ➖ <code>154.200.0.0/24</code>
-- ➖ <code>154.200.30.0/24</code>
-- ➖ <code>154.200.34.0/23</code>
-- ➖ <code>154.86.123.0/24</code>
-- ➖ <code>163.245.63.0/24</code>
-- ➖ <code>170.168.119.54/32</code>
-- ➖ <code>170.168.8.0/22</code>
-- ➖ <code>171.22.236.0/24</code>
-- ➖ <code>177.1.199.120/29</code>
-- ➖ <code>178.171.82.0/23</code>
-- ➖ <code>185.140.161.0/24</code>
-- ➖ <code>185.85.188.0/24</code>
-- ➖ <code>185.98.61.0/24</code>
-- ➖ <code>191.133.245.0/24</code>
-- ➖ <code>191.133.68.0/24</code>
-- ➖ <code>193.38.44.0/24</code>
-- ➖ <code>193.5.250.0/24</code>
-- ➖ <code>2a0d:d940:20::/44</code>
-- ➖ <code>2a0d:d940:30::/45</code>
-- ➖ <code>2a0d:d940:38::/46</code>
-- ➖ <code>2a0d:d940:3c::/48</code>
-- ➖ <code>2a0d:d940:3e::/47</code>
-- ➖ <code>2a0f:6284:10::/44</code>
-- ➖ <code>2a0f:6284:3200::/40</code>
-- ➖ <code>2a0f:6284:d00::/40</code>
-- ➖ <code>2a12:a507::/32</code>
-- ➖ <code>37.235.176.0/21</code>
-- ➖ <code>37.235.186.0/23</code>
-- ➖ <code>37.235.188.0/22</code>
-- ➖ <code>45.129.125.0/24</code>
-- ➖ <code>45.93.214.0/23</code>
-- ➖ <code>46.29.24.0/24</code>
-- ➖ <code>62.233.46.0/24</code>
-- ➖ <code>80.64.104.0/23</code>
-- ➖ <code>85.140.0.0/15</code>
-- ➖ <code>85.142.0.0/17</code>
-- ➖ <code>85.142.128.0/20</code>
-- ➖ <code>85.142.144.0/23</code>
-- ➖ <code>85.142.147.0/24</code>
-- ➖ <code>85.142.148.0/22</code>
-- ➖ <code>85.142.152.0/21</code>
-- ➖ <code>85.142.160.0/19</code>
-- ➖ <code>85.142.192.0/18</code>
-- ➖ <code>85.143.0.0/16</code>
-- ➖ <code>9.247.217.0/24</code>
-- ➖ <code>91.215.199.100/32</code>
+- ➕ <code>domain:payzonaecom.com</code>
+
+</details>
+
+<details>
+<summary><code>geocat-ru</code>: +56 / −0 (было 2013, стало 2069)</summary>
+
+- ➕ <code>domain:2tip.ru</code>
+- ➕ <code>domain:arsenalpay.ru</code>
+- ➕ <code>domain:assist.ru</code>
+- ➕ <code>domain:cbrpay.ru</code>
+- ➕ <code>domain:cdekpay.ru</code>
+- ➕ <code>domain:ckassa.ru</code>
+- ➕ <code>domain:cloudpayments.ru</code>
+- ➕ <code>domain:cloudtips.ru</code>
+- ➕ <code>domain:eatandsplit.com</code>
+- ➕ <code>domain:gateline.ru</code>
+- ➕ <code>domain:impay.ru</code>
+- ➕ <code>domain:intellectmoney.ru</code>
+- ➕ <code>domain:invoicebox.ru</code>
+- ➕ <code>domain:kleek.ru</code>
+- ➕ <code>domain:lava.ru</code>
+- ➕ <code>domain:life-pay.ru</code>
+- ➕ <code>domain:mandarin.io</code>
+- ➕ <code>domain:methodpay.ru</code>
+- ➕ <code>domain:mir-platform.ru</code>
+- ➕ <code>domain:mironline.ru</code>
+- ➕ <code>domain:mixplat.ru</code>
+- ➕ <code>domain:mokka.ru</code>
+- ➕ <code>domain:payanyway.ru</code>
+- ➕ <code>domain:payform.ru</code>
+- ➕ <code>domain:paygine.com</code>
+- ➕ <code>domain:paygine.ru</code>
+- ➕ <code>domain:paykeeper.ru</code>
+- ➕ <code>domain:paylate.ru</code>
+- ➕ <code>domain:paymaster.ru</code>
+- ➕ <code>domain:paymo.ru</code>
+- ➕ <code>domain:payonline-sbp.ru</code>
+- ➕ <code>domain:payonline.ru</code>
+- ➕ <code>domain:payonlinesystem.com</code>
+- ➕ <code>domain:paysecure.ru</code>
+- ➕ <code>domain:payselection.com</code>
+- ➕ <code>domain:payture.com</code>
+- ➕ <code>domain:payzonaecom.com</code>
+- ➕ <code>domain:plait.ru</code>
+- ➕ <code>domain:platichastyami.ru</code>
+- ➕ <code>domain:platron.ru</code>
+- ➕ <code>domain:podeli.ru</code>
+- ➕ <code>domain:privetmir.ru</code>
+- ➕ <code>domain:prodamus.ru</code>
+- ➕ <code>domain:robokassa.com</code>
+- ➕ <code>domain:robokassa.ru</code>
+- ➕ <code>domain:saby.ru</code>
+- ➕ <code>domain:sbtips.ru</code>
+- ➕ <code>domain:spasibomir.ru</code>
+- ➕ <code>domain:tips.tips</code>
+- ➕ <code>domain:tipsta.ru</code>
+- ➕ <code>domain:uniteller.ru</code>
+- ➕ <code>domain:unitpay.money</code>
+- ➕ <code>domain:unitpay.ru</code>
+- ➕ <code>domain:vamprivet.ru</code>
+- ➕ <code>domain:vtb.tips</code>
+- ➕ <code>domain:w1.money</code>
 
 </details>
 
