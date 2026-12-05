@@ -6,7 +6,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from scripts.build_geosite_lite import AGGREGATE_CODES, parse_geosites, protobuf_fields, varint_read
+from scripts.build_geosite_lite import AGGREGATE_CODES, domain_records, domain_rule, parse_geosites
+from scripts.domain_dedup import FULL, ROOT_DOMAIN, deduplicate, verify_coverage
 
 
 # Xray Domain.Type: Plain, Regex, RootDomain, Full.
@@ -15,27 +16,27 @@ SRS_VERSION = 2
 
 
 def site_rule(entry):
-    rule = {}
-    for number, wire, start, end, _, _ in protobuf_fields(entry):
-        if (number, wire) != (2, 2):
-            continue
-        domain = entry[start:end]
-        kind, value = 0, ""
-        for field, encoding, first, last, _, _ in protobuf_fields(domain):
-            if (field, encoding) == (1, 0):
-                kind, _ = varint_read(domain, first, last)
-            elif (field, encoding) == (2, 2):
-                value = domain[first:last].decode("utf-8")
-        if kind >= len(DOMAIN_FIELDS) or not value:
+    projected = {}
+    for domain in domain_records(entry):
+        kind, value, _, _ = domain_rule(domain)
+        if (kind >= len(DOMAIN_FIELDS) or not value
+                or (kind in (ROOT_DOMAIN, FULL) and any(mark in value for mark in "\r\n"))):
             raise ValueError(f"Invalid GeoSite rule: {kind}, {value!r}")
+        # sing-box matches the unfiltered category and has no protobuf metadata.
+        projected[kind, value] = (kind, value, (), ())
+    kept = deduplicate(projected)
+    verify_coverage(projected, kept, category="sing-box DAT projection")
+    rule = {}
+    for kind, value in kept:
         rule.setdefault(DOMAIN_FIELDS[kind], []).append(value)
-    # GeoSite attributes do not affect matching in an unfiltered SRS.
-    return {field: list(dict.fromkeys(values)) for field, values in rule.items()}
+    return rule
 
 
 def verify_compiled_rule(decoded, expected):
-    if not isinstance(decoded, dict) or decoded.get("version") != SRS_VERSION:
+    if not isinstance(decoded, dict) or type(decoded.get("version")) is not int or decoded["version"] != SRS_VERSION:
         raise ValueError("Unexpected sing-box rule-set version")
+    if set(decoded) != {"version", "rules"}:
+        raise ValueError("Unexpected sing-box rule-set fields")
     rules = decoded.get("rules")
     if not isinstance(rules, list) or len(rules) != 1 or not isinstance(rules[0], dict):
         raise ValueError("Expected exactly one sing-box domain rule")
@@ -44,22 +45,31 @@ def verify_compiled_rule(decoded, expected):
     if extra_fields:
         raise ValueError(f"Unexpected sing-box rule fields: {sorted(extra_fields)}")
 
+    expected_values = {field: set(expected.get(field, ())) for field in DOMAIN_FIELDS}
+    domains, suffixes = expected_values["domain"], expected_values["domain_suffix"]
+    # NewMatcher folds literal exact/suffix pairs. Its decompiler also prints the
+    # legacy pair (exact "x", subdomain suffix ".x") as the v2 suffix "x".
+    # Verify this representation without rewriting any values sent to the compiler.
+    domains.difference_update(suffixes)
+    legacy_pairs = {suffix for suffix in suffixes if suffix.startswith(".") and suffix[1:] in domains}
+    suffixes.difference_update(legacy_pairs)
+    suffixes.update(suffix[1:] for suffix in legacy_pairs)
+    domains.difference_update(suffixes)
+
     for field in DOMAIN_FIELDS:
         decoded_values = actual.get(field, [])
+        if isinstance(decoded_values, str):  # sing-box marshals singleton lists as scalars.
+            decoded_values = [decoded_values]
         if not isinstance(decoded_values, list) or not all(isinstance(value, str) for value in decoded_values):
             raise ValueError(f"Unexpected sing-box {field} values")
         actual_values = set(decoded_values)
-        expected_values = set(expected.get(field, ()))
-        missing = expected_values - actual_values
-        if field == "domain":
-            # The compiler can fold an exact name into the same-name suffix.
-            missing -= set(actual.get("domain_suffix", ()))
-        extra = actual_values - expected_values
+        if len(decoded_values) != len(actual_values):
+            raise ValueError(f"sing-box {field}: duplicate values in decompiled rule")
+        missing = expected_values[field] - actual_values
+        extra = actual_values - expected_values[field]
         if missing or extra:
             raise ValueError(f"sing-box {field}: missing ({len(missing)}) {sorted(missing)[:5]!r}, "
                              f"unexpected ({len(extra)}) {sorted(extra)[:5]!r}")
-        if len(decoded_values) != len(actual_values):
-            raise ValueError(f"sing-box {field}: duplicate values in decompiled rule")
 
 
 def build(root, compiler):

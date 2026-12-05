@@ -7,83 +7,19 @@ from __future__ import annotations
 from collections import Counter
 from html import escape
 from ipaddress import ip_address
-from typing import Any
 
-from scripts.build_geosite_lite import parse_geosites, protobuf_fields, varint_read
+from scripts.build_geosite_lite import (
+    _int_field, _opaque_fields, _unique_field, domain_records, domain_rule, parse_geosites, protobuf_fields,
+)
 
 TYPE_NAMES = {0: 'keyword', 1: 'regexp', 2: 'domain', 3: 'full'}
 MAX_DISPLAY_ITEMS = 4000
 MAX_FIELD_LENGTH = 500
 
 
-def _int_field(buf: bytes, begin: int, end: int) -> int:
-    value, pos = varint_read(buf, begin, end)
-    if pos != end:
-        raise ValueError('Trailing bytes in protobuf varint')
-    return value
-
-
-def _text(buf: bytes) -> str:
-    return buf.decode('utf-8', errors='strict')
-
-
-def _unique_field(fields: list[tuple], number: int, wire: int, *, default: Any = None):
-    items = [(a, b) for n, w, a, b, *_ in fields if n == number and w == wire]
-    if len(items) > 1:
-        raise ValueError(f'Duplicate protobuf field: {number}')
-    if any(n == number and w != wire for n, w, *_ in fields):
-        raise ValueError(f'Invalid wire type for field {number}')
-    return items[0] if items else default
-
-
-def _opaque_fields(buf: bytes, fields: list[tuple], known: set[int]) -> tuple:
-    """Make unknown fields visible to the diff rather than silently ignoring them."""
-    return tuple(sorted((n, w, buf[whole_start:whole_end].hex())
-                        for n, w, _a, _b, whole_start, whole_end in fields if n not in known))
-
-
-def _attribute(payload: bytes) -> tuple:
-    fields = list(protobuf_fields(payload))
-    key_span = _unique_field(fields, 1, 2)
-    if key_span is None:
-        raise ValueError('GeoSite attribute missing key')
-    key = _text(payload[key_span[0]:key_span[1]])
-    bool_span = _unique_field(fields, 2, 0)
-    int_span = _unique_field(fields, 3, 0)
-    if bool_span and int_span:
-        raise ValueError('Conflicting GeoSite attribute value')
-    if bool_span:
-        value = ('bool', bool(_int_field(payload, *bool_span)))
-    elif int_span:
-        value = ('int', _int_field(payload, *int_span))
-    else:
-        value = ('none', None)
-    return (key, *value, _opaque_fields(payload, fields, {1, 2, 3}))
-
-
 def geosite_items(entry: bytes) -> Counter:
     """Count GeoSite rules by type, value, and attributes."""
-    count = Counter()
-    for n, w, start, end, *_ in protobuf_fields(entry):
-        if n != 2:
-            continue
-        if w != 2:
-            raise ValueError('GeoSite domain has invalid wire type')
-        payload = entry[start:end]
-        fields = list(protobuf_fields(payload))
-        type_span = _unique_field(fields, 1, 0)
-        kind = _int_field(payload, *type_span) if type_span else 0
-        value_span = _unique_field(fields, 2, 2)
-        if kind not in TYPE_NAMES or value_span is None:
-            raise ValueError('Invalid GeoSite rule type or missing value')
-        value = _text(payload[value_span[0]:value_span[1]])
-        attrs = tuple(sorted(_attribute(payload[a:b]) for num, wire, a, b, *_ in fields
-                             if num == 3 and wire == 2))
-        if any(num == 3 and wire != 2 for num, wire, *_ in fields):
-            raise ValueError('Invalid GeoSite attribute encoding')
-        item = (kind, value, attrs, _opaque_fields(payload, fields, {1, 2, 3}))
-        count[item] += 1
-    return count
+    return Counter(map(domain_rule, domain_records(entry)))
 
 
 def _geoip_items(entry: bytes) -> Counter:
@@ -147,7 +83,7 @@ def _display(item: tuple, filename: str) -> str:
             result += ' [unknown protobuf fields: ' + repr(unknown) + ']'
         return result
     kind, value, attrs, unknown = item
-    result = f'{TYPE_NAMES[kind]}:{value}'
+    result = f'{TYPE_NAMES.get(kind, f'unknown({kind})')}:{value}'
     if attrs:
         descriptions = [f'{k}={v}' if typ == 'none' else f'{k}={typ}:{v}' for k, typ, v, _ in attrs]
         result += ' [attrs: ' + ', '.join(descriptions) + ']'
@@ -195,7 +131,11 @@ def render_diffs(diffs: list[dict]) -> list[str]:
                     if shown >= MAX_DISPLAY_ITEMS:
                         break
                     label = _safe(_display(item, name))
-                    lines.append(f'- {sign} <code>{label}</code>' + (f' ×{times}' if times != 1 else ''))
+                    line = f'- {sign} <code>{label}</code>' + (f' ×{times}' if times != 1 else '')
+                    if sign == '➖' and item in category.get('optimized', {}):
+                        parent = _safe(_display(category['optimized'][item], name))
+                        line += f' · семантическая оптимизация, покрыто <code>{parent}</code>'
+                    lines.append(line)
                     shown += 1
             lines += ['', '</details>', '']
         omitted = sum(len(c['added']) + len(c['removed']) for c in d['categories']) - shown

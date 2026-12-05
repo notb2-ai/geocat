@@ -225,7 +225,6 @@ class DiffInspectorTests(unittest.TestCase):
             self.assertEqual(result['files'][0]['state'],'updated')
             actual = build_all.parse_geosites((root/'geosite.dat').read_bytes())
             expected = build_all.parse_geosites(append_aggregate(new, ()))
-            self.assertEqual(actual.pop('geocat-tld'), build_all.tld_category(expected['geocat-ru']))
             self.assertEqual(actual, expected)
             md=(root/'STATUS.md').read_text()
             self.assertIn('domain:old',md)

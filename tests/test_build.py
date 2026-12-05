@@ -61,6 +61,58 @@ class Builds(unittest.TestCase):
         with patch.object(b,'fingerprint',return_value='changed'):
             r=self.run_build()
         self.assertTrue(all(not x['download_skipped'] for x in r['files']))
+    def test_deduplication_module_is_in_cache_fingerprint(self):
+        self.run_build()
+        read_bytes = Path.read_bytes
+
+        def modified(path):
+            data = read_bytes(path)
+            return data + b'\n# algorithm changed\n' if path.name == 'domain_dedup.py' else data
+
+        with patch.object(Path, 'read_bytes', modified):
+            report = self.run_build()
+        self.assertFalse(report['files'][0]['download_skipped'])
+
+    def test_cache_revalidates_both_aggregates_even_if_checksums_match(self):
+        self.run_build()
+        path = self.out / 'geosite.dat'
+        path_meta = self.out / 'metadata/geosite.dat.json'
+        intact = path.read_bytes()
+        for code in s.AGGREGATE_CODES:
+            with self.subTest(category=code):
+                entries = s.parse_geosites(intact)
+                entries[code] += field(2, s.root_domain('unexpected.example'))
+                bad = b''.join(field(1, entry) for entry in entries.values())
+                path.write_bytes(bad)
+                meta = json.loads(path_meta.read_text())
+                meta.update(output_sha256=b.sha(bad), output_bytes=len(bad))
+                path_meta.write_text(json.dumps(meta))
+                report = self.run_build()
+                self.assertFalse(report['files'][0]['download_skipped'])
+                self.assertEqual(path.read_bytes(), intact)
+
+    def test_status_distinguishes_proven_optimization_from_source_changes(self):
+        def source(first, second):
+            return site(BASE_SITES[0], first) + site(BASE_SITES[1], second) + site(BASE_SITES[2])
+
+        self.source['geosite.dat'] = source('a.example.org', 'removed.net')
+        asset = self.release['assets'][0]
+        asset.update(size=len(self.source['geosite.dat']), digest='sha256:' + b.sha(self.source['geosite.dat']))
+        # Write the prior layout directly because the current validator rejects redundant rules.
+        old = b.append_aggregate(self.source['geosite.dat'], ())
+        old_entries = s.parse_geosites(old)
+        for code in s.AGGREGATE_CODES:
+            old_entries[code] += field(2, s.root_domain('a.example.org'))
+        (self.out / 'geosite.dat').write_bytes(b''.join(field(1, entry) for entry in old_entries.values()))
+
+        self.source['geosite.dat'] = source('a.example.org', 'added.net')
+        asset.update(size=len(self.source['geosite.dat']), digest='sha256:' + b.sha(self.source['geosite.dat']))
+        self.run_build()
+        report = (self.out / 'STATUS.md').read_text()
+        self.assertIn('domain:a.example.org</code> · семантическая оптимизация, покрыто <code>domain:example.org', report)
+        self.assertIn('➖ <code>domain:removed.net</code>\n', report)
+        self.assertIn('➕ <code>domain:added.net</code>\n', report)
+
     def test_bad_checksum_does_not_write_either_file(self):
         self.run_build();before={str(p.relative_to(self.out)):p.read_bytes() for p in self.out.rglob('*') if p.is_file()}
         self.source['geoip.dat']=b'broken'
@@ -69,7 +121,8 @@ class Builds(unittest.TestCase):
 
     def test_invalid_aggregate_prevents_publication(self):
         def broken_aggregate(data, domains):
-            return data + site('geocat-ru', 'unwanted.example')
+            fixed = s.encode_category(s.TLD_CODE, map(s.root_domain, s.TLD_SUFFIXES))
+            return data + site('geocat-ru', 'unwanted.example') + field(1, fixed)
 
         self.run_build()
         before = (self.out / 'geosite.dat').read_bytes()
@@ -81,13 +134,13 @@ class Builds(unittest.TestCase):
     def test_aggregate_preserves_attributes_and_rejects_duplicates(self):
         suffix = b'\x08\x02' + field(2, b'example.org')
         attributed = suffix + field(3, field(1, b'direct') + b'\x10\x01')
-        selected = {'upstream': field(2, attributed)}
+        selected = [attributed, suffix]
         valid = field(2, attributed) + field(2, suffix)
-        b.validate_aggregate(selected, valid, ('upstream',), ('example.org',))
+        b.validate_aggregate(selected, valid)
         with self.assertRaisesRegex(ValueError, 'duplicate'):
-            b.validate_aggregate(selected, valid + field(2, attributed), ('upstream',), ('example.org',))
+            b.validate_aggregate(selected, valid + field(2, attributed))
         with self.assertRaisesRegex(ValueError, 'missing'):
-            b.validate_aggregate(selected, field(2, suffix), ('upstream',), ('example.org',))
+            b.validate_aggregate(selected, field(2, suffix))
 
     def test_tld_filter_preserves_rule_types_and_matches_label_boundary(self):
         def rule(kind, value):
@@ -97,7 +150,7 @@ class Builds(unittest.TestCase):
         kept = (rule(2, 'example.ru.com') + rule(3, 'example.su.com')
                 + rule(1, r'\.ru$') + rule(0, 'example.ru'))
         fixed = b''.join(rule(2, suffix) for suffix in s.TLD_SUFFIXES)
-        self.assertEqual(s.tld_category(covered + kept), field(1, b'GEOCAT-TLD') + fixed + kept)
+        self.assertEqual(s.tld_category(s.unique_domains(s.domain_records(covered + kept))), field(1, b'GEOCAT-TLD') + fixed + kept)
     def test_download_failure_preserves_both_published_files(self):
         self.run_build()
         before={str(p.relative_to(self.out)):p.read_bytes() for p in self.out.rglob('*') if p.is_file()}

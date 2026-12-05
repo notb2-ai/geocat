@@ -97,6 +97,8 @@ jobs:
             --output "$package"
           printf '%s  %s\n' "$SING_BOX_SHA256" "$package" | sha256sum --check
           tar -xzf "$package" -C "$RUNNER_TEMP" "$archive/sing-box"
+          SING_BOX_COMPILER="$RUNNER_TEMP/$archive/sing-box" \
+            python3 -m unittest discover -s tests -p test_sing_box.py -v -b
           python3 -m scripts.build_sing_box "$RUNNER_TEMP/$archive/sing-box"
       - name: Собрать индекс проверки доменов
         run: python3 -m scripts.build_domain_index
