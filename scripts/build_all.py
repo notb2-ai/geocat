@@ -11,11 +11,12 @@ import re
 import time
 
 from scripts.build_geosite_lite import (AGGREGATE_CODE, AGGREGATE_CODES, RELEASE_API, MAX_SOURCE_BYTES,
-    TLD_CODE, TLD_SUFFIXES, append_aggregate, atomic_write, download, length_delimited,
-    parse_geosites, protobuf_fields, tld_category, trim)
+    TLD_CODE, TLD_SUFFIXES, aggregate_rules, append_aggregate, atomic_write, domain_records, download,
+    parse_geosites, protobuf_fields, root_domain, tld_inputs, trim, unique_domains)
 from scripts.build_geoip_lite import verify_geoip
 from scripts.category_config import FILES, MANUAL_DOMAINS_FILE, manual_domains, selections, render_catalog
-from scripts.diff_inspector import diff_file, geosite_items, render_diffs
+from scripts.diff_inspector import diff_file, render_diffs
+from scripts.domain_dedup import ROOT_DOMAIN, conservative_retention, verify_coverage
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,7 +33,7 @@ def fingerprint():
     root = Path(__file__).resolve().parent
     h = hashlib.sha256()
     for name in ('build_all.py', 'build_geosite_lite.py', 'build_geoip_lite.py',
-                 'category_config.py', 'diff_inspector.py'):
+                 'category_config.py', 'diff_inspector.py', 'domain_dedup.py'):
         h.update(name.encode()); h.update((root / name).read_bytes())
     return h.hexdigest()
 
@@ -56,21 +57,58 @@ def validate(name, data, wanted):
         verify_geoip(data, wanted)
     return counts
 
-def validate_aggregate(source_entries, aggregate, wanted, domains):
-    expected = {(2, domain, (), ()) for domain in domains}  # Xray RootDomain
-    for code in wanted:
-        expected.update(geosite_items(source_entries[code]))
+def validate_aggregate(records, aggregate, code=AGGREGATE_CODE):
+    incoming = unique_domains(records)
+    expected = {identity: rule for identity, (_, rule) in incoming.items()}
+    final_records = list(domain_records(aggregate))
+    actual = {identity: rule for identity, (_, rule) in unique_domains(final_records).items()}
+    if len(final_records) != len(actual):
+        raise ValueError(f'{code}: duplicate rules')
 
-    actual = geosite_items(aggregate)
-    differences = (
-        ('missing', expected - actual.keys()),
-        ('unexpected', actual.keys() - expected),
-        ('duplicate', {rule for rule, count in actual.items() if count > 1}),
-    )
-    errors = [f'{label} ({len(rules)}): {sorted(rules, key=repr)[:5]!r}'
-              for label, rules in differences if rules]
-    if errors:
-        raise ValueError(f'{AGGREGATE_CODE}: ' + ', '.join(errors))
+    removed = verify_coverage(expected, actual, category=code)
+    if set(final_records) - set(records):
+        raise ValueError(f'{code}: unexpected protobuf records')
+    witnesses = {expected[identity]: actual[parent] for identity, parent in removed.items()}
+    roots = sum(expected[identity][0] == ROOT_DOMAIN for identity in removed)
+    return {
+        'after': len(actual),
+        'removed_root_domain': roots,
+        'removed_full': len(removed) - roots,
+        'retained_conservative': conservative_retention(actual),
+        'equivalence': 'verified',
+    }, witnesses
+
+
+def validate_aggregates(source_entries, entries, wanted, domains):
+    if not set((*wanted, *AGGREGATE_CODES)) <= entries.keys():
+        raise ValueError('GeoSite: missing selected or aggregate category')
+    selected = {code: source_entries[code] for code in wanted}
+    if any(entries[code] != payload for code, payload in selected.items()):
+        raise ValueError('GeoSite: a source category changed')
+    raw = aggregate_rules(selected, domains)
+    unique = unique_domains(raw)
+    duplicates = len(raw) - len(unique)
+    tld_records, covered = tld_inputs(unique)
+    statistics, witnesses = {}, {}
+    for code, records, fixed, covered_by_tld in (
+        (AGGREGATE_CODE, raw, 0, 0),
+        (TLD_CODE, tld_records, len(TLD_SUFFIXES), covered),
+    ):
+        stats, witnesses[code] = validate_aggregate(records, entries[code], code)
+        before = len(raw) + fixed
+        statistics[code] = {
+            'before': before,
+            'before_semantic': before - duplicates - covered_by_tld,
+            'identical_duplicates': duplicates,
+            'covered_by_fixed_tld': covered_by_tld,
+            'reduction_percent': round(100 * (before - stats['after']) / before, 2),
+            **stats,
+        }
+    fixed_records = set(map(root_domain, TLD_SUFFIXES))
+    if not fixed_records.issubset(domain_records(entries[TLD_CODE])):
+        raise ValueError(f'{TLD_CODE}: missing fixed zones')
+    return statistics, witnesses
+
 
 def expected_hash(asset, assets, name):
     digest = asset.get('digest') or ''
@@ -107,14 +145,13 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
                 and (not is_geosite or old_meta.get('manual_domains') == list(domains))
                 and old_meta.get('output_sha256') == old_hash
                 and old_meta.get('output_bytes') == len(old) and bool(old))
+    optimization, witnesses = {}, {}
     if reusable:
         try:
             counts = validate(name, old, published_categories)
             if is_geosite:
                 entries = parse_geosites(old)
-                validate_aggregate(entries, entries[AGGREGATE_CODE], wanted, domains)
-                if entries[TLD_CODE] != tld_category(entries[AGGREGATE_CODE]):
-                    raise ValueError(f'{TLD_CODE}: cached category does not match {AGGREGATE_CODE}')
+                optimization, witnesses = validate_aggregates(entries, entries, wanted, domains)
         except (ValueError, IndexError, UnicodeError):
             reusable = False
     if reusable:
@@ -129,17 +166,19 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
         output, stats = trim(source, wanted)
         if is_geosite:
             output = append_aggregate(output, domains)
-            aggregate = parse_geosites(output)[AGGREGATE_CODE]
-            validate_aggregate(parse_geosites(source), aggregate, wanted, domains)
-            output += length_delimited(1, tld_category(aggregate))
             stats.update(manual_domains=list(domains), output_bytes=len(output),
                          output_sha256=sha(output))
         counts = validate(name, output, published_categories)
+        if is_geosite:
+            optimization, witnesses = validate_aggregates(
+                parse_geosites(source), parse_geosites(output), wanted, domains)
         meta = dict(stats)
     meta.update(origin_repo=ORIGIN, release_tag=release['tag_name'],
                 published_at=release.get('published_at'), source_sha256=expected,
                 source_asset_id=asset['id'], builder_sha256=build_hash,
                 category_counts=counts, rule_count=sum(counts.values()))
+    if is_geosite:
+        meta['semantic_optimization'] = optimization
     if name == 'geoip.dat':
         meta['geoip_private_cidr_count'] = counts.get('private', 0)
     changed = output != old
@@ -150,7 +189,7 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
                download_skipped=reusable, seconds=round(time.monotonic()-started, 3))
     print(f'{name}: {state}; release {row["previous_release"]} -> {row["release"]}; '
           f'{len(output):,} bytes; SHA256 {row["sha256"]}; {row["seconds"]}s', flush=True)
-    return output, meta, row
+    return output, meta, row, witnesses
 
 LAST_CHANGE_PREFIX = '**Последнее изменение правил:** '
 
@@ -177,7 +216,7 @@ def last_change_line(previous_status, diffs, checked_at):
         label = f'[{label}]({server}/{repo}/actions/runs/{run_id})'
     return LAST_CHANGE_PREFIX + label
 
-def render_report(report, diffs=(), previous_status='', *, geosite_counts=None):
+def render_report(report, diffs=(), previous_status=''):
     labels = {'updated': '🆕 Обновлён', 'source_updated': '✅ Проверен — изменений нет', 'unchanged': '✅ Проверен — изменений нет'}
     lines = ['# GeoCat — статус обновлений', '',
              f'Последняя успешная проверка: **{report["checked_at_moscow"]}**.', '',
@@ -188,15 +227,22 @@ def render_report(report, diffs=(), previous_status='', *, geosite_counts=None):
     last_change = last_change_line(previous_status, diffs, report['checked_at_moscow'])
     if last_change:
         lines.extend(['', last_change])
-    if geosite_counts is not None:
-        base_count = geosite_counts[AGGREGATE_CODE]
-        tld_count = geosite_counts[TLD_CODE]
-        covered = base_count + len(TLD_SUFFIXES) - tld_count
-        lines.extend(['', '| Категория GeoSite | Записей |', '|---|---:|',
-                      f'| `{AGGREGATE_CODE}` | {base_count} |',
-                      f'| `{TLD_CODE}` | {tld_count} |',
-                      '', f'Фиксированные зоны: {len(TLD_SUFFIXES)}. '
-                      f'Записей, покрытых зонами: {covered}.'])
+    if optimization := report.get('semantic_optimization'):
+        lines.extend([
+            '', '## Оптимизация агрегатов GeoSite', '',
+            '| Категория | Вход | После | Дубликаты | Покрыты TLD | До семантической дедупликации | '
+            'Удалено RootDomain | Удалено Full | Сохранены по метаданным или формату | Сокращение | Покрытие |',
+            '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|',
+        ])
+        for code, stats in optimization.items():
+            lines.append(
+                f'| `{code}` | {stats["before"]} | {stats["after"]} | {stats["identical_duplicates"]} | '
+                f'{stats["covered_by_fixed_tld"]} | {stats["before_semantic"]} | {stats["removed_root_domain"]} | '
+                f'{stats["removed_full"]} | {stats["retained_conservative"]} | '
+                f'{stats["reduction_percent"]:.2f}% | Эквивалентно |'
+            )
+        lines.extend(['', f'В исходный счётчик `{TLD_CODE}` входят {len(TLD_SUFFIXES)} фиксированных зон. '
+                      'Покрытие проверено относительно входных правил каждой категории, после штатного отбора зон.'])
     lines.extend(render_diffs(diffs))
     return '\n'.join(lines) + '\n'
 
@@ -237,16 +283,20 @@ def run(outdir, force=False, config_dir=None, changes=None, *, domains_add='', d
     # Observe-only: diff errors do not block verified database publication.
     # Run before writing outputs so existing files remain the baseline.
     diffs = []
-    for name, (output, _meta, _row) in zip(NAMES, results):
+    for name, (output, _meta, _row, witnesses) in zip(NAMES, results):
         try:
             path = outdir / name
             previous = path.read_bytes() if path.exists() else b''
-            diffs.append(diff_file(name, previous, output))
+            diff = diff_file(name, previous, output)
+            for category in diff['categories']:
+                covered = witnesses.get(category['category'], {})
+                category['optimized'] = {item: covered[item] for item, _ in category['removed'] if item in covered}
+            diffs.append(diff)
         except Exception as exc:
             print(f'::warning::{name}: Diff Inspector unavailable: {type(exc).__name__}', flush=True)
             diffs.append({'file': name, 'state': 'unavailable'})
     # No output is written until BOTH databases have passed all validation.
-    for name, (output, meta, _) in zip(NAMES, results):
+    for name, (output, meta, _, _witnesses) in zip(NAMES, results):
         if not (outdir / name).exists() or (outdir / name).read_bytes() != output:
             atomic_write(outdir / name, output)
         atomic_write(outdir / 'metadata' / (name + '.json'), encoded(meta))
@@ -260,10 +310,9 @@ def run(outdir, force=False, config_dir=None, changes=None, *, domains_add='', d
                   checked_at_moscow=now.astimezone(timezone(timedelta(hours=3))).strftime('%d.%m.%Y %H:%M:%S МСК'),
                   release=release['tag_name'], seconds=round(time.monotonic()-started, 3),
                   files=[r[2] for r in results])
+    report['semantic_optimization'] = results[NAMES.index('geosite.dat')][1]['semantic_optimization']
     atomic_write(outdir / 'metadata' / 'status.json', encoded(report))
-    geosite_meta = results[NAMES.index('geosite.dat')][1]
-    atomic_write(status_path, render_report(report, diffs, previous_status,
-                                           geosite_counts=geosite_meta['category_counts']).encode())
+    atomic_write(status_path, render_report(report, diffs, previous_status).encode())
     print(f'Both databases verified successfully in {report["seconds"]}s. Publication is the next workflow step.', flush=True)
     return report
 

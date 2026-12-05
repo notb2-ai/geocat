@@ -19,6 +19,8 @@ import http.client
 import socket
 import time
 
+from scripts.domain_dedup import FULL, ROOT_DOMAIN, deduplicate
+
 RELEASE_API = "https://api.github.com/repos/runetfreedom/russia-v2ray-rules-dat/releases/latest"
 MAX_SOURCE_BYTES = 160_000_000
 SOCKET_TIMEOUT = 60
@@ -159,6 +161,7 @@ def protobuf_fields(buf: bytes):
     Covers protobuf wire types used in Xray's common/geodata/geodat.proto.
     """
     pos, end = 0, len(buf)
+    groups = []
     while pos < end:
         start = pos
         key, pos = varint_read(buf, pos, end)
@@ -175,6 +178,15 @@ def protobuf_fields(buf: bytes):
             value_start = pos
             _, pos = varint_read(buf, pos, end)
             value_end = pos
+        elif wire == 3:
+            groups.append((number, pos, start))
+            continue
+        elif wire == 4:
+            if not groups or groups[-1][0] != number:
+                raise ValueError("Mismatched protobuf end group")
+            value_end = start
+            _, value_start, start = groups.pop()
+            wire = 3
         elif wire in (1, 5):
             value_start = pos
             pos += 8 if wire == 1 else 4
@@ -183,7 +195,10 @@ def protobuf_fields(buf: bytes):
                 raise ValueError("Truncated fixed protobuf field")
         else:
             raise ValueError(f"Unsupported protobuf wire type: {wire}")
-        yield number, wire, value_start, value_end, start, pos
+        if not groups:
+            yield number, wire, value_start, value_end, start, pos
+    if groups:
+        raise ValueError("Truncated protobuf group")
 
 
 def geosite_code(payload: bytes) -> str:
@@ -232,47 +247,140 @@ def length_delimited(number: int, value: bytes) -> bytes:
     return varint_write(number * 8 + 2) + varint_write(len(value)) + value
 
 
+def _int_field(buf: bytes, begin: int, end: int) -> int:
+    value, pos = varint_read(buf, begin, end)
+    if pos != end:
+        raise ValueError('Trailing bytes in protobuf varint')
+    return value
+
+
+def _unique_field(fields: list[tuple], number: int, wire: int, *, default=None):
+    items = [(a, b) for n, w, a, b, *_ in fields if n == number and w == wire]
+    if len(items) > 1:
+        raise ValueError(f'Duplicate protobuf field: {number}')
+    if any(n == number and w != wire for n, w, *_ in fields):
+        raise ValueError(f'Invalid wire type for field {number}')
+    return items[0] if items else default
+
+
+def _opaque_fields(buf: bytes, fields: list[tuple], known: set[int]) -> tuple:
+    """Record unknown fields for preservation and reporting."""
+    return tuple(sorted((n, w, buf[whole_start:whole_end].hex())
+                        for n, w, _a, _b, whole_start, whole_end in fields if n not in known))
+
+
+def _attribute(payload: bytes) -> tuple:
+    fields = list(protobuf_fields(payload))
+    key_span = _unique_field(fields, 1, 2)
+    if key_span is None:
+        raise ValueError('GeoSite attribute missing key')
+    key = payload[key_span[0]:key_span[1]].decode("utf-8")
+    bool_span = _unique_field(fields, 2, 0)
+    int_span = _unique_field(fields, 3, 0)
+    if bool_span and int_span:
+        raise ValueError('Conflicting GeoSite attribute value')
+    if bool_span:
+        value = ('bool', bool(_int_field(payload, *bool_span)))
+    elif int_span:
+        value = ('int', _int_field(payload, *int_span))
+    else:
+        value = ('none', None)
+    return (key, *value, _opaque_fields(payload, fields, {1, 2, 3}))
+
+
+def domain_records(entry: bytes):
+    """Yield the original protobuf payload of each domain."""
+    for number, wire, start, end, *_ in protobuf_fields(entry):
+        if number == 2:
+            if wire != 2:
+                raise ValueError("GeoSite domain has invalid wire type")
+            yield entry[start:end]
+
+
+def domain_rule(payload: bytes) -> tuple:
+    """Parse Domain metadata without rewriting the original record."""
+    fields = list(protobuf_fields(payload))
+    type_span = _unique_field(fields, 1, 0)
+    kind = _int_field(payload, *type_span) if type_span else 0
+    value_span = _unique_field(fields, 2, 2)
+    if value_span is None:
+        raise ValueError('Invalid GeoSite rule type or missing value')
+    value = payload[value_span[0]:value_span[1]].decode("utf-8")
+    attrs = tuple(sorted(_attribute(payload[a:b]) for num, wire, a, b, *_ in fields
+                         if num == 3 and wire == 2))
+    if any(num == 3 and wire != 2 for num, wire, *_ in fields):
+        raise ValueError('Invalid GeoSite attribute encoding')
+    return (kind, value, attrs, _opaque_fields(payload, fields, {1, 2, 3}))
+
+
+def root_domain(domain):
+    return b"\x08\x02" + length_delimited(2, domain.encode("ascii"))
+
+
+def aggregate_rules(entries, domains):
+    return [rule for entry in entries.values() for rule in domain_records(entry)] + [
+        root_domain(domain) for domain in domains
+    ]
+
+
+def unique_domains(records):
+    """Keep the original bytes of the first identical record.
+
+    Opaque fields make wire identity the only safe test for duplicates.
+    """
+    parsed = {}
+    for record in records:
+        rule = domain_rule(record)
+        _, _, attrs, unknown = rule
+        identity = record if unknown or any(attr[-1] for attr in attrs) else rule
+        parsed.setdefault(identity, (record, rule))
+    return parsed
+
+
+def encode_category(code, records):
+    return length_delimited(1, code.upper().encode("ascii")) + b"".join(
+        length_delimited(2, record) for record in records
+    )
+
+
+def optimize_category(code, unique):
+    kept = deduplicate({identity: rule for identity, (_, rule) in unique.items()})
+    return encode_category(code, (unique[identity][0] for identity in kept))
+
+
+def tld_inputs(unique):
+    """Apply the existing TLD policy to the exact-deduplicated aggregate."""
+    rules = [root_domain(suffix) for suffix in TLD_SUFFIXES]
+    covered = 0
+    for record, (kind, value, _, _) in unique.values():
+        if kind in (ROOT_DOMAIN, FULL):
+            try:
+                label = value.rstrip(".").rsplit(".", 1)[-1].lower().encode("idna").decode("ascii")
+            except UnicodeError:
+                # The existing TLD policy has no classification for invalid IDNA.
+                label = None
+            if label in TLD_SUFFIXES:
+                covered += 1
+                continue
+        rules.append(record)
+    return rules, covered
+
+
+def tld_category(unique) -> bytes:
+    records, _ = tld_inputs(unique)
+    return optimize_category(TLD_CODE, unique_domains(records))
+
+
 def append_aggregate(data: bytes, domains: tuple[str, ...]) -> bytes:
     entries = parse_geosites(data)
     for code in AGGREGATE_CODES:
         if code in entries:
             raise ValueError(f"GeoSite category {code} is reserved")
 
-    rules = {}
-    for entry in entries.values():
-        for number, wire, start, end, _, _ in protobuf_fields(entry):
-            if number == 2 and wire == 2:
-                rules[entry[start:end]] = None
-    for domain in domains:
-        # Domain.Type RootDomain (2) matches the domain and its subdomains.
-        rule = b"\x08\x02" + length_delimited(2, domain.encode("ascii"))
-        rules[rule] = None
-    payload = length_delimited(1, AGGREGATE_CODE.upper().encode("ascii"))
-    payload += b"".join(length_delimited(2, rule) for rule in rules)
-    return data + length_delimited(1, payload)
-
-
-def tld_category(aggregate: bytes) -> bytes:
-    rules = [b"\x08\x02" + length_delimited(2, suffix.encode("ascii"))
-             for suffix in TLD_SUFFIXES]
-    for number, wire, start, end, _, _ in protobuf_fields(aggregate):
-        if (number, wire) != (2, 2):
-            continue
-        rule = aggregate[start:end]
-        kind, value = 0, ""
-        for field, encoding, first, last, _, _ in protobuf_fields(rule):
-            if (field, encoding) == (1, 0):
-                kind, _ = varint_read(rule, first, last)
-            elif (field, encoding) == (2, 2):
-                value = rule[first:last].decode("utf-8")
-        # A TLD suffix subsumes exact names and root domains under that zone.
-        if kind in (2, 3):
-            label = value.rstrip(".").rsplit(".", 1)[-1].lower().encode("idna").decode("ascii")
-            if label in TLD_SUFFIXES:
-                continue
-        rules.append(rule)
-    payload = length_delimited(1, TLD_CODE.upper().encode("ascii"))
-    return payload + b"".join(length_delimited(2, rule) for rule in rules)
+    unique = unique_domains(aggregate_rules(entries, domains))
+    ru = optimize_category(AGGREGATE_CODE, unique)
+    tld = tld_category(unique)
+    return data + length_delimited(1, ru) + length_delimited(1, tld)
 
 
 def atomic_write(path: Path, data: bytes) -> None:
