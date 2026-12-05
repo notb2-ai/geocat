@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-from scripts.build_geosite_lite import AGGREGATE_CODE
+from scripts.build_geosite_lite import AGGREGATE_CODES
 
 FILES = {'geosite.dat': 'geosite-categories.txt', 'geoip.dat': 'geoip-categories.txt'}
 MANUAL_DOMAINS_FILE = 'geocat-ru-domains.txt'
@@ -21,7 +21,7 @@ def parse(text, kind):
         token = token.removeprefix(kind + ':')
         if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]*', token):
             raise ValueError(f'{kind}: invalid category {token!r}')
-        if kind == 'geosite' and token == AGGREGATE_CODE:
+        if kind == 'geosite' and token in AGGREGATE_CODES:
             raise ValueError(f'{kind}: {token} is generated automatically')
         if token not in values:
             values.append(token)

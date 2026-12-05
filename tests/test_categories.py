@@ -55,12 +55,13 @@ class CategoryEdits(unittest.TestCase):
         self.assertTrue((self.out/'geosite.dat').read_bytes().startswith(original))
         self.assertEqual((self.out/'geoip.dat').read_bytes(), private())
 
-    def test_manual_domains_persist_and_only_affect_the_aggregate(self):
+    def test_manual_domains_persist_and_tld_aggregate_filters_covered_domains(self):
         self.run_build()
         path = self.out / 'geosite.dat'
         original = path.read_bytes()
         expected = s.parse_geosites(original)
         aggregate = expected.pop(s.AGGREGATE_CODE)
+        tld = expected.pop(s.TLD_CODE)
         self.assertEqual(aggregate, field(1, b'GEOCAT-RU') +
                          field(2, b'\x08\x02' + field(2, b'example.org')))
         with patch.object(b, 'download', side_effect=self.download):
@@ -68,6 +69,8 @@ class CategoryEdits(unittest.TestCase):
                   domains_add='domain:Example.NET., example.net пример.рф')
             actual = s.parse_geosites(path.read_bytes())
             updated = actual.pop(s.AGGREGATE_CODE)
+            self.assertEqual(actual.pop(s.TLD_CODE), tld +
+                             field(2, b'\x08\x02' + field(2, b'example.net')))
             self.assertEqual(actual, expected)
             self.assertEqual(updated, aggregate + b''.join(
                 field(2, b'\x08\x02' + field(2, name))
@@ -92,7 +95,7 @@ class CategoryEdits(unittest.TestCase):
         self.assertTrue(all(x['state'] == 'updated' for x in r['files']))
         self.assertEqual(set(s.parse_geosites((self.out/'geoip.dat').read_bytes())), {'private','ru','cn'})
         self.assertEqual(set(s.parse_geosites((self.out/'geosite.dat').read_bytes())),
-                         set(BASE_SITES) | {'google', 'telegram', s.AGGREGATE_CODE})
+                         set(BASE_SITES) | {'google', 'telegram', *s.AGGREGATE_CODES})
         before = {n: (self.out/n).read_bytes() for n in b.NAMES}
         self.downloads.clear(); r = self.run_build()
         self.assertEqual(self.downloads, [b.RELEASE_API])
@@ -123,7 +126,8 @@ class CategoryEdits(unittest.TestCase):
             source = s.parse_geosites(self.sources[name])
             actual = s.parse_geosites((self.out/name).read_bytes())
             if name == 'geosite.dat':
-                actual.pop(s.AGGREGATE_CODE)
+                for code in s.AGGREGATE_CODES:
+                    actual.pop(code)
             self.assertEqual(actual, {k: source[k] for k in c.selections(self.root)[name]})
 
     def test_unknown_site_leaves_all_files_unchanged(self):
@@ -161,7 +165,8 @@ class CategoryEdits(unittest.TestCase):
     def test_shell_and_wrong_prefix_rejected(self):
         for kind, value in [('geosite', '$(touch hacked)'), ('geoip', 'ru;echo'),
                             ('geosite', 'geoip:ru'), ('geoip', 'geosite:google'),
-                            ('geosite', 'google@ads'), ('geoip', '../private')]:
+                            ('geosite', 'google@ads'), ('geoip', '../private'),
+                            ('geosite', 'geocat-tld')]:
             with self.subTest(value=value), self.assertRaises(ValueError): c.parse(value,kind)
 
     def test_ipv6_limits_and_reverse_semantics(self):
@@ -181,7 +186,7 @@ class CategoryEdits(unittest.TestCase):
         readme.write_text('Intro\n<!-- categories:start -->\n<!-- categories:end -->\nFooter\n')
         self.run_build({'geosite.dat': ('google',''), 'geoip.dat': ('ru cn','')})
         text = readme.read_text()
-        self.assertIn('GeoSite — категорий: 5', text)
+        self.assertIn('GeoSite — категорий: 6', text)
         self.assertIn('GeoIP — категорий: 3', text)
         self.assertTrue(text.startswith('Intro\n') and text.endswith('\nFooter\n'))
         self.assert_no_write_on_error({'geoip.dat': ('unknown','')})

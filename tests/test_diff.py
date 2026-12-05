@@ -200,7 +200,8 @@ class DiffInspectorTests(unittest.TestCase):
                 with patch.object(build_all,'diff_file',side_effect=RuntimeError('fake')):
                     result=build_all.run(root,config_dir=root/'config')
             self.assertEqual(result['files'][0]['state'],'updated')
-            self.assertEqual((root/'geosite.dat').read_bytes(), append_aggregate(site, ()))
+            self.assertEqual(build_all.parse_geosites((root/'geosite.dat').read_bytes())['geocat-ru'],
+                             build_all.parse_geosites(append_aggregate(site, ()))['geocat-ru'])
             self.assertIn('подробное сравнение недоступно',(root/'STATUS.md').read_text())
 
     def test_integration_existing_count_same_new_name(self):
@@ -222,7 +223,10 @@ class DiffInspectorTests(unittest.TestCase):
             with patch.object(build_all,'download',side_effect=fake_download):
                 result=build_all.run(root,config_dir=root/'config')
             self.assertEqual(result['files'][0]['state'],'updated')
-            self.assertEqual((root/'geosite.dat').read_bytes(), append_aggregate(new, ()))
+            actual = build_all.parse_geosites((root/'geosite.dat').read_bytes())
+            expected = build_all.parse_geosites(append_aggregate(new, ()))
+            self.assertEqual(actual.pop('geocat-tld'), build_all.tld_category(expected['geocat-ru']))
+            self.assertEqual(actual, expected)
             md=(root/'STATUS.md').read_text()
             self.assertIn('domain:old',md)
             self.assertIn('domain:new',md)

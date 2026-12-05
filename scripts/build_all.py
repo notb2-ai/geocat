@@ -10,8 +10,9 @@ from pathlib import Path
 import re
 import time
 
-from scripts.build_geosite_lite import (AGGREGATE_CODE, RELEASE_API, MAX_SOURCE_BYTES,
-    append_aggregate, atomic_write, download, parse_geosites, protobuf_fields, trim)
+from scripts.build_geosite_lite import (AGGREGATE_CODE, AGGREGATE_CODES, RELEASE_API, MAX_SOURCE_BYTES,
+    TLD_CODE, TLD_SUFFIXES, append_aggregate, atomic_write, download, length_delimited,
+    parse_geosites, protobuf_fields, tld_category, trim)
 from scripts.build_geoip_lite import verify_geoip
 from scripts.category_config import FILES, MANUAL_DOMAINS_FILE, manual_domains, selections, render_catalog
 from scripts.diff_inspector import diff_file, geosite_items, render_diffs
@@ -97,7 +98,7 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
     old = path.read_bytes() if path.exists() else b''
     old_hash = sha(old) if old else None
     is_geosite = name == 'geosite.dat'
-    published_categories = (*wanted, AGGREGATE_CODE) if is_geosite else wanted
+    published_categories = (*wanted, *AGGREGATE_CODES) if is_geosite else wanted
     reusable = (not force and old_meta.get('builder_sha256') == build_hash
                 and old_meta.get('source_sha256') == expected
                 and old_meta.get('source_bytes') == asset['size']
@@ -112,6 +113,8 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
             if is_geosite:
                 entries = parse_geosites(old)
                 validate_aggregate(entries, entries[AGGREGATE_CODE], wanted, domains)
+                if entries[TLD_CODE] != tld_category(entries[AGGREGATE_CODE]):
+                    raise ValueError(f'{TLD_CODE}: cached category does not match {AGGREGATE_CODE}')
         except (ValueError, IndexError, UnicodeError):
             reusable = False
     if reusable:
@@ -128,6 +131,7 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
             output = append_aggregate(output, domains)
             aggregate = parse_geosites(output)[AGGREGATE_CODE]
             validate_aggregate(parse_geosites(source), aggregate, wanted, domains)
+            output += length_delimited(1, tld_category(aggregate))
             stats.update(manual_domains=list(domains), output_bytes=len(output),
                          output_sha256=sha(output))
         counts = validate(name, output, published_categories)
@@ -173,7 +177,7 @@ def last_change_line(previous_status, diffs, checked_at):
         label = f'[{label}]({server}/{repo}/actions/runs/{run_id})'
     return LAST_CHANGE_PREFIX + label
 
-def render_report(report, diffs=(), previous_status=''):
+def render_report(report, diffs=(), previous_status='', *, geosite_counts=None):
     labels = {'updated': '🆕 Обновлён', 'source_updated': '✅ Проверен — изменений нет', 'unchanged': '✅ Проверен — изменений нет'}
     lines = ['# GeoCat — статус обновлений', '',
              f'Последняя успешная проверка: **{report["checked_at_moscow"]}**.', '',
@@ -184,6 +188,15 @@ def render_report(report, diffs=(), previous_status=''):
     last_change = last_change_line(previous_status, diffs, report['checked_at_moscow'])
     if last_change:
         lines.extend(['', last_change])
+    if geosite_counts is not None:
+        base_count = geosite_counts[AGGREGATE_CODE]
+        tld_count = geosite_counts[TLD_CODE]
+        covered = base_count + len(TLD_SUFFIXES) - tld_count
+        lines.extend(['', '| Категория GeoSite | Записей |', '|---|---:|',
+                      f'| `{AGGREGATE_CODE}` | {base_count} |',
+                      f'| `{TLD_CODE}` | {tld_count} |',
+                      '', f'Фиксированные зоны: {len(TLD_SUFFIXES)}. '
+                      f'Записей, покрытых зонами: {covered}.'])
     lines.extend(render_diffs(diffs))
     return '\n'.join(lines) + '\n'
 
@@ -196,7 +209,7 @@ def run(outdir, force=False, config_dir=None, changes=None, *, domains_add='', d
     status_path = outdir / 'STATUS.md'
     previous_status = status_path.read_text(encoding='utf-8') if status_path.exists() else ''
     readme_path = outdir / 'README.md'
-    catalog = {**selected, 'geosite.dat': (*selected['geosite.dat'], AGGREGATE_CODE)}
+    catalog = {**selected, 'geosite.dat': (*selected['geosite.dat'], *AGGREGATE_CODES)}
     readme = render_catalog(readme_path.read_text(encoding='utf-8'), catalog, domains) if readme_path.exists() else None
     started = time.monotonic()
     print('Checking latest RunetFreedom release once for both databases...', flush=True)
@@ -248,7 +261,9 @@ def run(outdir, force=False, config_dir=None, changes=None, *, domains_add='', d
                   release=release['tag_name'], seconds=round(time.monotonic()-started, 3),
                   files=[r[2] for r in results])
     atomic_write(outdir / 'metadata' / 'status.json', encoded(report))
-    atomic_write(status_path, render_report(report, diffs, previous_status).encode())
+    geosite_meta = results[NAMES.index('geosite.dat')][1]
+    atomic_write(status_path, render_report(report, diffs, previous_status,
+                                           geosite_counts=geosite_meta['category_counts']).encode())
     print(f'Both databases verified successfully in {report["seconds"]}s. Publication is the next workflow step.', flush=True)
     return report
 

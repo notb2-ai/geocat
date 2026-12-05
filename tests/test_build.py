@@ -88,6 +88,16 @@ class Builds(unittest.TestCase):
             b.validate_aggregate(selected, valid + field(2, attributed), ('upstream',), ('example.org',))
         with self.assertRaisesRegex(ValueError, 'missing'):
             b.validate_aggregate(selected, field(2, suffix), ('upstream',), ('example.org',))
+
+    def test_tld_filter_preserves_rule_types_and_matches_label_boundary(self):
+        def rule(kind, value):
+            return field(2, b'\x08' + bytes([kind]) + field(2, value.encode()))
+
+        covered = rule(3, 'a.example.RU') + rule(2, 'пример.рф') + rule(2, 'ru')
+        kept = (rule(2, 'example.ru.com') + rule(3, 'example.su.com')
+                + rule(1, r'\.ru$') + rule(0, 'example.ru'))
+        fixed = b''.join(rule(2, suffix) for suffix in s.TLD_SUFFIXES)
+        self.assertEqual(s.tld_category(covered + kept), field(1, b'GEOCAT-TLD') + fixed + kept)
     def test_download_failure_preserves_both_published_files(self):
         self.run_build()
         before={str(p.relative_to(self.out)):p.read_bytes() for p in self.out.rglob('*') if p.is_file()}

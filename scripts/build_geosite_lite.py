@@ -27,6 +27,12 @@ RETRY_DELAYS = (10, 30)
 METADATA_BUDGET = 120
 DATABASE_BUDGET = 240
 AGGREGATE_CODE = "geocat-ru"
+TLD_CODE = "geocat-tld"
+AGGREGATE_CODES = (AGGREGATE_CODE, TLD_CODE)
+TLD_SUFFIXES = (
+    "ru", "su", "xn--p1ai", "moscow", "xn--80adxhks", "tatar",
+    "xn--80asehdb", "xn--80aswg", "xn--c1avg", "xn--d1acj3b", "xn--p1acf",
+)
 
 
 def retry_delay(error: Exception, attempt: int) -> int | None:
@@ -228,8 +234,9 @@ def length_delimited(number: int, value: bytes) -> bytes:
 
 def append_aggregate(data: bytes, domains: tuple[str, ...]) -> bytes:
     entries = parse_geosites(data)
-    if AGGREGATE_CODE in entries:
-        raise ValueError(f"GeoSite category {AGGREGATE_CODE} is reserved")
+    for code in AGGREGATE_CODES:
+        if code in entries:
+            raise ValueError(f"GeoSite category {code} is reserved")
 
     rules = {}
     for entry in entries.values():
@@ -243,6 +250,29 @@ def append_aggregate(data: bytes, domains: tuple[str, ...]) -> bytes:
     payload = length_delimited(1, AGGREGATE_CODE.upper().encode("ascii"))
     payload += b"".join(length_delimited(2, rule) for rule in rules)
     return data + length_delimited(1, payload)
+
+
+def tld_category(aggregate: bytes) -> bytes:
+    rules = [b"\x08\x02" + length_delimited(2, suffix.encode("ascii"))
+             for suffix in TLD_SUFFIXES]
+    for number, wire, start, end, _, _ in protobuf_fields(aggregate):
+        if (number, wire) != (2, 2):
+            continue
+        rule = aggregate[start:end]
+        kind, value = 0, ""
+        for field, encoding, first, last, _, _ in protobuf_fields(rule):
+            if (field, encoding) == (1, 0):
+                kind, _ = varint_read(rule, first, last)
+            elif (field, encoding) == (2, 2):
+                value = rule[first:last].decode("utf-8")
+        # A TLD suffix subsumes exact names and root domains under that zone.
+        if kind in (2, 3):
+            label = value.rstrip(".").rsplit(".", 1)[-1].lower().encode("idna").decode("ascii")
+            if label in TLD_SUFFIXES:
+                continue
+        rules.append(rule)
+    payload = length_delimited(1, TLD_CODE.upper().encode("ascii"))
+    return payload + b"".join(length_delimited(2, rule) for rule in rules)
 
 
 def atomic_write(path: Path, data: bytes) -> None:
