@@ -27,11 +27,14 @@
     "bitrix",
     "sber",
     "headhunter",
-    "skyeng"
+    "skyeng",
+    "timeweb",
+    "selectel",
+    "beget"
   ],
   "source_bytes": 91728567,
-  "output_bytes": 93238,
-  "output_sha256": "f1da4975c400fc2b8b67535b134c982c4badbf8ecea98ccea42e78e213d20ea1",
+  "output_bytes": 95304,
+  "output_sha256": "50c5db59a140c79d77c35b9e36f794111fb4ba51e4b558e0d87190d1fa7fad4a",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -143,8 +146,11 @@
     "sber": 100,
     "headhunter": 8,
     "skyeng": 2,
-    "geocat-ru": 2071,
-    "geocat-tld": 739
+    "timeweb": 5,
+    "selectel": 24,
+    "beget": 14,
+    "geocat-ru": 2114,
+    "geocat-tld": 769
   },
-  "rule_count": 4873
+  "rule_count": 4989
 }

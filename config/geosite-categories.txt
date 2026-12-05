@@ -25,3 +25,6 @@ bitrix
 sber
 headhunter
 skyeng
+timeweb
+selectel
+beget
