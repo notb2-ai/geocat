@@ -1,10 +1,10 @@
 # GeoCat — статус обновлений
 
-Последняя успешная проверка: **05.12.2026 22:52:26 МСК**.
+Последняя успешная проверка: **06.12.2026 00:16:02 МСК**.
 
 | Файл | Статус |
 |---|---|
-| geosite.dat | 🆕 Обновлён |
+| geosite.dat | ✅ Проверен — изменений нет |
 | geoip.dat | ✅ Проверен — изменений нет |
 
 **Последнее изменение правил:** [05.12.2026 22:52:26 МСК · GeoSite +7](https://github.com/notb2-ai/geocat/actions/runs/47562057204)
@@ -17,37 +17,6 @@
 | `geocat-tld` | 2196 | 712 | 166 | 215 | 67 | 1359 | 770 | 18 | 40 | 0 | 67.58% | Эквивалентно |
 
 В исходный счётчик `geocat-tld` входят 11 фиксированных зон. Покрытие проверено относительно полного нефильтрованного входа каждой категории.
-
-## 🔍 Что изменилось
-
-**`geosite.dat`**: добавлено **7**, удалено **0**.
-
-<details>
-<summary><code>myoffice-ru</code>: +2 / −0 (было 0, стало 2)</summary>
-
-- ➕ <code>domain:myoffice.ru</code>
-- ➕ <code>domain:myoffice.team</code>
-
-</details>
-
-<details>
-<summary><code>geocat-ru</code>: +4 / −0 (было 1948, стало 1952)</summary>
-
-- ➕ <code>domain:banki.ru</code>
-- ➕ <code>domain:finuslugi.ru</code>
-- ➕ <code>domain:myoffice.ru</code>
-- ➕ <code>domain:myoffice.team</code>
-
-</details>
-
-<details>
-<summary><code>geocat-tld</code>: +1 / −0 (было 711, стало 712)</summary>
-
-- ➕ <code>domain:myoffice.team</code>
-
-</details>
-
-Изменения типа и изменения атрибутов исходных категорий отображаются как удаление старой записи и добавление новой.
 
 <!-- sing-box-report -->
 
