@@ -33,8 +33,8 @@
     "beget"
   ],
   "source_bytes": 91728567,
-  "output_bytes": 95304,
-  "output_sha256": "50c5db59a140c79d77c35b9e36f794111fb4ba51e4b558e0d87190d1fa7fad4a",
+  "output_bytes": 94772,
+  "output_sha256": "3db2e90b58da023274edbc1edbdd0ef36fd1a31b31ec6b7ae8656db8a8bd3c61",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -117,7 +117,7 @@
   "published_at": "2026-12-05T12:29:10Z",
   "source_sha256": "1268c38b0d4ac4d30ee7186608b3d542743d3b751c35f37da03bf00213673e34",
   "source_asset_id": 836608117,
-  "builder_sha256": "4be6f0eb9cb219d1144138c98b72e6202b4b33650408eb6cfcc6d15e45c419b3",
+  "builder_sha256": "635acdaac0e9e3f7dc126a5b87943a71792ae27dde5c0ee552b6d3ef0fb53e3a",
   "category_counts": {
     "ru-available-only-inside": 434,
     "category-bank-ru": 359,
@@ -149,8 +149,34 @@
     "timeweb": 5,
     "selectel": 24,
     "beget": 14,
-    "geocat-ru": 2114,
-    "geocat-tld": 769
+    "geocat-ru": 2093,
+    "geocat-tld": 766
   },
-  "rule_count": 4989
+  "rule_count": 4965,
+  "semantic_optimization": {
+    "geocat-ru": {
+      "before": 2181,
+      "before_semantic": 2114,
+      "identical_duplicates": 67,
+      "covered_by_fixed_tld": 0,
+      "reduction_percent": 4.03,
+      "after": 2093,
+      "removed_root_domain": 10,
+      "removed_full": 11,
+      "retained_conservative": 145,
+      "equivalence": "verified"
+    },
+    "geocat-tld": {
+      "before": 2192,
+      "before_semantic": 769,
+      "identical_duplicates": 67,
+      "covered_by_fixed_tld": 1356,
+      "reduction_percent": 65.05,
+      "after": 766,
+      "removed_root_domain": 3,
+      "removed_full": 0,
+      "retained_conservative": 55,
+      "equivalence": "verified"
+    }
+  }
 }
