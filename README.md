@@ -108,7 +108,7 @@ GitHub Actions проверяет новые базы ежедневно в 16:1
 
 <!-- categories:start -->
 <details>
-<summary>GeoSite — категорий: 32 — показать список</summary>
+<summary>GeoSite — категорий: 33 — показать список</summary>
 
 ```text
 ru-available-only-inside
@@ -141,6 +141,7 @@ skyeng
 timeweb
 selectel
 beget
+myoffice-ru
 geocat-ru
 geocat-tld
 ```
@@ -158,7 +159,7 @@ ru
 </details>
 
 <details>
-<summary>Ручные домены geocat-ru — 75</summary>
+<summary>Ручные домены geocat-ru — 77</summary>
 
 ```text
 dom.ru
@@ -236,6 +237,8 @@ mokka.ru
 paylate.ru
 rigla.ru
 101hotels.com
+banki.ru
+finuslugi.ru
 ```
 
 </details>
