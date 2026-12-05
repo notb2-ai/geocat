@@ -19,7 +19,7 @@ import http.client
 import socket
 import time
 
-from scripts.domain_dedup import FULL, ROOT_DOMAIN, deduplicate
+from scripts.domain_dedup import deduplicate
 
 RELEASE_API = "https://api.github.com/repos/runetfreedom/russia-v2ray-rules-dat/releases/latest"
 MAX_SOURCE_BYTES = 160_000_000
@@ -317,10 +317,30 @@ def root_domain(domain):
     return b"\x08\x02" + length_delimited(2, domain.encode("ascii"))
 
 
+def strip_domain_attributes(record: bytes) -> tuple[bytes, int]:
+    """Remove only Domain.Attribute fields and preserve every other field verbatim."""
+    kept = []
+    removed = 0
+    for number, wire, _, _, start, end in protobuf_fields(record):
+        if number == 3 and wire == 2:
+            removed += 1
+        else:
+            kept.append(record[start:end])
+    return (b"".join(kept) if removed else record), removed
+
+
 def aggregate_rules(entries, domains):
-    return [rule for entry in entries.values() for rule in domain_records(entry)] + [
-        root_domain(domain) for domain in domains
-    ]
+    """Prepare a separate, unfiltered aggregate input and count removed attributes."""
+    records = []
+    attributed = attributes = 0
+    for entry in entries.values():
+        for record in domain_records(entry):
+            clean, removed = strip_domain_attributes(record)
+            records.append(clean)
+            attributed += bool(removed)
+            attributes += removed
+    records.extend(map(root_domain, domains))
+    return records, attributed, attributes
 
 
 def unique_domains(records):
@@ -348,27 +368,15 @@ def optimize_category(code, unique):
     return encode_category(code, (unique[identity][0] for identity in kept))
 
 
-def tld_inputs(unique):
-    """Apply the existing TLD policy to the exact-deduplicated aggregate."""
-    rules = [root_domain(suffix) for suffix in TLD_SUFFIXES]
-    covered = 0
-    for record, (kind, value, _, _) in unique.values():
-        if kind in (ROOT_DOMAIN, FULL):
-            try:
-                label = value.rstrip(".").rsplit(".", 1)[-1].lower().encode("idna").decode("ascii")
-            except UnicodeError:
-                # The existing TLD policy has no classification for invalid IDNA.
-                label = None
-            if label in TLD_SUFFIXES:
-                covered += 1
-                continue
-        rules.append(record)
-    return rules, covered
+def tld_inputs(records):
+    # Fixed encodings come first so they survive even when the input contains an
+    # equivalent name with a different wire encoding. The suffix optimizer
+    # applies the same coverage proof to these zones as to any other parent.
+    return [*map(root_domain, TLD_SUFFIXES), *records]
 
 
-def tld_category(unique) -> bytes:
-    records, _ = tld_inputs(unique)
-    return optimize_category(TLD_CODE, unique_domains(records))
+def tld_category(records) -> bytes:
+    return optimize_category(TLD_CODE, unique_domains(tld_inputs(records)))
 
 
 def append_aggregate(data: bytes, domains: tuple[str, ...]) -> bytes:
@@ -377,9 +385,9 @@ def append_aggregate(data: bytes, domains: tuple[str, ...]) -> bytes:
         if code in entries:
             raise ValueError(f"GeoSite category {code} is reserved")
 
-    unique = unique_domains(aggregate_rules(entries, domains))
-    ru = optimize_category(AGGREGATE_CODE, unique)
-    tld = tld_category(unique)
+    records, _, _ = aggregate_rules(entries, domains)
+    ru = optimize_category(AGGREGATE_CODE, unique_domains(records))
+    tld = tld_category(records)
     return data + length_delimited(1, ru) + length_delimited(1, tld)
 
 

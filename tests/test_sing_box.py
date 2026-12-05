@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -5,8 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.build_geosite_lite import parse_geosites
-from scripts.build_sing_box import SRS_VERSION, build, site_rule, verify_compiled_rule
+from scripts.build_geosite_lite import domain_records, encode_category, parse_geosites
+from scripts.build_sing_box import SRS_VERSION, build, site_rule, verify_compiled_rule, write_summary
 from scripts.domain_dedup import FULL
 from test_domain_dedup import attr, categories, rule
 
@@ -34,7 +36,7 @@ class CompiledRuleTests(unittest.TestCase):
 
 
 class SingBoxProjectionTests(unittest.TestCase):
-    def test_attributes_are_projected_out_and_uncovered_names_survive(self):
+    def test_attribute_free_dat_has_the_expected_unfiltered_projection(self):
         records = [
             rule("vk.com"), rule("adv.vk.com", attributes=(attr("ads"),)),
             rule("ads.vk.com", FULL, (attr("ads"),)),
@@ -49,6 +51,16 @@ class SingBoxProjectionTests(unittest.TestCase):
             "domain_regex": [r"^rx[0-9]+\.test$"],
             "domain_keyword": ["keyword"],
         })
+
+    def test_unrepresentable_geo_site_metadata_blocks_srs(self):
+        for record, error in (
+            (rule("example.org", attributes=(attr("ads"),)), "Domain.Attribute"),
+            (rule("example.org", extra=b"\x20\x01"), "unknown GeoSite protobuf fields"),
+            (rule("UPPER", 0), "while preserving the pattern"),
+            (rule("ПРИМЕР.рф"), "while preserving the pattern"),
+        ):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                site_rule(encode_category("geocat-ru", [record]))
 
     def test_decompiler_singletons_and_legacy_pair(self):
         verify_compiled_rule({"version": 2, "rules": [{"domain_suffix": "example.org", "domain": "exact.net"}]},
@@ -67,7 +79,7 @@ class OfficialCompilerTests(unittest.TestCase):
             rule("example.ru", FULL), rule("example.guru", FULL), rule("exact.net", FULL),
             rule(".legacy.test"), rule("legacy.test", FULL),
             rule("trailing.test."), rule("trailing.test.", FULL),
-            rule("UPPER.test"), rule("UPPER.test", FULL),
+            rule("UPPER.test"), rule("UPPER.test", FULL), rule("SOLE.test", FULL),
             rule("пример.орг"), rule("пример.орг", FULL),
             rule(r"^rx[0-9]+\.test$", 1), rule("keyword", 0),
         ]
@@ -75,12 +87,14 @@ class OfficialCompilerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "geosite.dat").write_bytes(dat)
-            build(root, compiler)
+            verified = build(root, compiler)
             outputs = sorted((root / "sing-box").glob("*.srs"))
             self.assertEqual([path.name for path in outputs], ["geocat-ru.srs", "geocat-tld.srs"])
             initial = [path.read_bytes() for path in outputs]
-            build(root, compiler)
+            times = [path.stat().st_mtime_ns for path in outputs]
+            self.assertEqual(build(root, compiler), verified)
             self.assertEqual([path.read_bytes() for path in outputs], initial)
+            self.assertEqual([path.stat().st_mtime_ns for path in outputs], times)
 
             for path in outputs:
                 cases = {
@@ -89,6 +103,7 @@ class OfficialCompilerTests(unittest.TestCase):
                     "example.ru": True, "other.ru": path.name == "geocat-tld.srs",
                     "foo.exact.net": False, "legacy.test": True, "sub.legacy.test": True,
                     "foo.keyword.net": True, "rx1.test": True,
+                    "upper.test": True, "sub.upper.test": True, "sole.test": True, "sub.sole.test": False,
                 }
                 for domain, matches in cases.items():
                     with self.subTest(path=path.name, domain=domain):
@@ -97,6 +112,34 @@ class OfficialCompilerTests(unittest.TestCase):
                             capture_output=True, text=True, check=True,
                         )
                         self.assertEqual("match rules.[0]:" in output.stderr, matches, output.stderr)
+
+            for code, stats in verified.items():
+                target = root / "sing-box" / f"{code}.srs"
+                self.assertEqual(stats["sha256"], hashlib.sha256(target.read_bytes()).hexdigest())
+                self.assertEqual(stats["dat_rules"], len(list(domain_records(parse_geosites(dat)[code]))))
+                self.assertEqual(stats["srs_rules"], sum(stats["rule_counts"].values()))
+                self.assertEqual(stats["equivalence"], "verified")
+                self.assertTrue(stats["representation_changed"])
+
+            metadata = root / "metadata"
+            metadata.mkdir()
+            digest = hashlib.sha256(dat).hexdigest()
+            dat_counts = {cat: stats["dat_rules"] for cat, stats in verified.items()}
+            (metadata / "geosite.dat.json").write_text(json.dumps({
+                "output_sha256": digest, "category_counts": dat_counts,
+            }))
+            (metadata / "status.json").write_text(json.dumps({
+                "files": [{"file": "geosite.dat", "bytes": len(dat), "sha256": digest}],
+            }))
+            report = root / "STATUS.md"
+            report.write_text("# Status\n")
+            write_summary(root, verified)
+            initial_report = report.read_bytes()
+            write_summary(root, verified)
+            self.assertEqual(report.read_bytes(), initial_report)
+            self.assertEqual(initial_report.count(b"sing-box-report"), 1)
+            self.assertEqual(json.loads((metadata / "geosite.dat.json").read_text())["sing_box"], verified)
+            self.assertEqual(json.loads((metadata / "status.json").read_text())["sing_box"], verified)
 
             # A decompilation mismatch in the second category must leave both binaries untouched.
             verify = verify_compiled_rule

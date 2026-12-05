@@ -91,6 +91,27 @@ class Builds(unittest.TestCase):
                 self.assertFalse(report['files'][0]['download_skipped'])
                 self.assertEqual(path.read_bytes(), intact)
 
+    def test_cache_rejects_attributes_in_either_aggregate(self):
+        self.run_build()
+        path = self.out / 'geosite.dat'
+        meta_path = self.out / 'metadata/geosite.dat.json'
+        intact = path.read_bytes()
+        for code in s.AGGREGATE_CODES:
+            with self.subTest(category=code):
+                entries = s.parse_geosites(intact)
+                records = list(s.domain_records(entries[code]))
+                records[-1] += field(3, field(1, b'ads') + b'\x10\x01')
+                entries[code] = s.encode_category(code, records)
+                bad = b''.join(field(1, entry) for entry in entries.values())
+                path.write_bytes(bad)
+                meta = json.loads(meta_path.read_text())
+                meta.update(output_sha256=b.sha(bad), output_bytes=len(bad))
+                meta_path.write_text(json.dumps(meta))
+                result = self.run_build()
+                self.assertFalse(result['files'][0]['download_skipped'])
+                self.assertTrue(result['files'][1]['download_skipped'])
+                self.assertEqual(path.read_bytes(), intact)
+
     def test_status_distinguishes_proven_optimization_from_source_changes(self):
         def source(first, second):
             return site(BASE_SITES[0], first) + site(BASE_SITES[1], second) + site(BASE_SITES[2])
@@ -146,11 +167,13 @@ class Builds(unittest.TestCase):
         def rule(kind, value):
             return field(2, b'\x08' + bytes([kind]) + field(2, value.encode()))
 
-        covered = rule(3, 'a.example.RU') + rule(2, 'пример.рф') + rule(2, 'ru')
+        covered = rule(3, 'a.example.ru') + rule(2, 'sub.xn--p1ai') + rule(2, 'ru')
         kept = (rule(2, 'example.ru.com') + rule(3, 'example.su.com')
+                + rule(3, 'a.example.RU') + rule(2, 'пример.рф')
+                + rule(3, 'a.example.ru.') + rule(2, '.example.ru')
                 + rule(1, r'\.ru$') + rule(0, 'example.ru'))
         fixed = b''.join(rule(2, suffix) for suffix in s.TLD_SUFFIXES)
-        self.assertEqual(s.tld_category(s.unique_domains(s.domain_records(covered + kept))), field(1, b'GEOCAT-TLD') + fixed + kept)
+        self.assertEqual(s.tld_category(s.domain_records(covered + kept)), field(1, b'GEOCAT-TLD') + fixed + kept)
     def test_download_failure_preserves_both_published_files(self):
         self.run_build()
         before={str(p.relative_to(self.out)):p.read_bytes() for p in self.out.rglob('*') if p.is_file()}

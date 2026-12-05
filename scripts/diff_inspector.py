@@ -9,7 +9,8 @@ from html import escape
 from ipaddress import ip_address
 
 from scripts.build_geosite_lite import (
-    _int_field, _opaque_fields, _unique_field, domain_records, domain_rule, parse_geosites, protobuf_fields,
+    TLD_CODE, TLD_SUFFIXES, _int_field, _opaque_fields, _unique_field,
+    domain_records, domain_rule, parse_geosites, protobuf_fields,
 )
 
 TYPE_NAMES = {0: 'keyword', 1: 'regexp', 2: 'domain', 3: 'full'}
@@ -75,6 +76,34 @@ def diff_file(filename: str, old: bytes, new: bytes) -> dict:
             'added': total_add, 'removed': total_remove, 'categories': categories}
 
 
+def annotate_aggregate_changes(diff, entries, witnesses):
+    """Classify old aggregate rules using the verified new aggregate and coverage proof."""
+    for category in diff['categories']:
+        code = category['category']
+        if code not in witnesses:
+            continue
+        after = geosite_items(entries[code])
+        added = dict(category['added'])
+        removed, attributes, optimized = [], [], {}
+        for item, times in category['removed']:
+            kind, name, attrs, opaque = item
+            clean = (kind, name, (), opaque)
+            if attrs and clean in after:
+                # Match a replacement once. Further variants coalesce into it.
+                replacements = min(times, added.get(clean, 0))
+                if replacements:
+                    added[clean] -= replacements
+                attributes.append((item, times, replacements))
+                diff['added'] -= replacements
+                diff['removed'] -= times
+                continue
+            if clean in witnesses[code]:
+                optimized[item] = witnesses[code][clean]
+            removed.append((item, times))
+        category.update(added=[(item, n) for item, n in added.items() if n],
+                        removed=removed, attribute_changes=attributes, optimized=optimized)
+
+
 def _display(item: tuple, filename: str) -> str:
     if filename == 'geoip.dat':
         address, prefix, reverse, unknown = item
@@ -126,6 +155,16 @@ def render_diffs(diffs: list[dict]) -> list[str]:
             minus = sum(n for _, n in category['removed'])
             lines += [f'<details>',
                       f'<summary><code>{_safe(category["category"])}</code>: +{plus} / −{minus} (было {category["before"]}, стало {category["after"]})</summary>', '']
+            for item, times, replacements in category.get('attribute_changes', []):
+                if shown >= MAX_DISPLAY_ITEMS:
+                    break
+                label = _safe(_display(item, name))
+                merged = times - replacements
+                notes = ([f'атрибуты удалены у {replacements} зап.'] if replacements else [])
+                if merged:
+                    notes.append(f'объединено после очистки атрибутов — {merged} зап.')
+                lines.append(f'- <code>{label}</code> · ' + ', '.join(notes))
+                shown += 1
             for sign, items in (('➕', category['added']), ('➖', category['removed'])):
                 for item, times in items:
                     if shown >= MAX_DISPLAY_ITEMS:
@@ -133,13 +172,19 @@ def render_diffs(diffs: list[dict]) -> list[str]:
                     label = _safe(_display(item, name))
                     line = f'- {sign} <code>{label}</code>' + (f' ×{times}' if times != 1 else '')
                     if sign == '➖' and item in category.get('optimized', {}):
-                        parent = _safe(_display(category['optimized'][item], name))
-                        line += f' · семантическая оптимизация, покрыто <code>{parent}</code>'
+                        covering = category['optimized'][item]
+                        parent = _safe(_display(covering, name))
+                        reason = 'семантическая оптимизация'
+                        if category['category'] == TLD_CODE and covering[1] in TLD_SUFFIXES:
+                            reason = 'TLD-оптимизация'
+                        line += f' · {reason}, покрыто <code>{parent}</code>'
+                        if item[2]:
+                            line += ' после очистки атрибутов'
                     lines.append(line)
                     shown += 1
             lines += ['', '</details>', '']
-        omitted = sum(len(c['added']) + len(c['removed']) for c in d['categories']) - shown
+        omitted = sum(len(c['added']) + len(c['removed']) + len(c.get('attribute_changes', ())) for c in d['categories']) - shown
         if omitted:
             lines += [f'⚠️ В отчёте скрыты ещё {omitted} уникальных записей из-за лимита вывода.', '']
-    lines += ['Изменение типа или атрибутов правила отображается как удаление старой записи и добавление новой.', '']
+    lines += ['Изменения типа и изменения атрибутов исходных категорий отображаются как удаление старой записи и добавление новой.', '']
     return lines

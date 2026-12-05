@@ -4,6 +4,7 @@ import unittest
 from scripts import build_geosite_lite as geo
 from scripts.build_all import validate_aggregate, validate_aggregates
 from scripts.domain_dedup import FULL, ROOT_DOMAIN
+from scripts.diff_inspector import annotate_aggregate_changes, diff_file, render_diffs
 
 
 def rule(value, kind=ROOT_DOMAIN, attributes=(), extra=b""):
@@ -106,21 +107,26 @@ class DomainDeduplicationTests(unittest.TestCase):
         source, output = categories(records)
         entries = geo.parse_geosites(output)
         self.assertTrue(output.startswith(source))
-        self.assertEqual(list(geo.domain_records(entries[geo.AGGREGATE_CODE])), [root, inside, records[-1]])
+        self.assertEqual(list(geo.domain_records(entries[geo.AGGREGATE_CODE])), [root, rule("ru")])
         zones = [geo.root_domain(zone) for zone in geo.TLD_SUFFIXES]
         self.assertEqual(len(set(zones)), 11)
         self.assertEqual(list(geo.domain_records(entries[geo.TLD_CODE])), zones + [root])
         stats, witnesses = validate_aggregates(geo.parse_geosites(source), entries, ("upstream",), ())
         expected = {
-            geo.AGGREGATE_CODE: (6, 4, 3, 2, 0, 0, 1, 1, 50.0),
-            geo.TLD_CODE: (17, 13, 12, 2, 2, 0, 1, 0, 29.41),
+            geo.AGGREGATE_CODE: (6, 4, 2, 2, 0, 1, 1, 0, 66.67),
+            geo.TLD_CODE: (17, 13, 12, 3, 1, 0, 1, 0, 29.41),
         }
         keys = ("before", "before_semantic", "after", "identical_duplicates", "covered_by_fixed_tld",
                 "removed_root_domain", "removed_full", "retained_conservative", "reduction_percent")
         for code, values in expected.items():
             self.assertEqual(tuple(stats[code][key] for key in keys), values)
             self.assertEqual(stats[code]["equivalence"], "verified")
-            self.assertEqual(witnesses[code], {geo.domain_rule(outside): geo.domain_rule(root)})
+            self.assertEqual(stats[code]["removed_attributes"], 1)
+            self.assertEqual(stats[code]["records_with_removed_attributes"], 1)
+            self.assertEqual(witnesses[code], {
+                geo.domain_rule(outside): geo.domain_rule(root),
+                geo.domain_rule(inside): geo.domain_rule(rule("ru")),
+            })
 
     def test_validator_rejects_loss_expansion_and_remaining_redundancy(self):
         parent, child = rule("a.example.com"), rule("api.a.example.com", FULL)
@@ -144,3 +150,77 @@ class DomainDeduplicationTests(unittest.TestCase):
         entries[geo.TLD_CODE] = geo.encode_category(geo.TLD_CODE, [root])
         with self.assertRaisesRegex(ValueError, "geocat-tld: missing.*11"):
             validate_aggregates(geo.parse_geosites(source), entries, ("upstream",), ())
+
+    def test_strip_attributes_keeps_wire_data_and_is_idempotent(self):
+        unknown = b"\x2b\x30\x07\x2c"
+        prefix = geo.length_delimited(2, b"example.net") + unknown
+        full_type = b"\x08\x03"
+        record = prefix + geo.length_delimited(3, attr("first")) + full_type
+        record += geo.length_delimited(3, attr("second", b"\x18\x07"))
+        self.assertEqual(geo.strip_domain_attributes(record), (prefix + full_type, 2))
+        self.assertEqual(geo.strip_domain_attributes(prefix + full_type), (prefix + full_type, 0))
+
+    def test_aggregate_cleans_all_types_and_restores_child_when_parent_disappears(self):
+        first, second = attr("one"), attr("two")
+        parent = rule("example.com", attributes=(first,))
+        child = rule("api.example.com", FULL, (second,))
+        child_suffix = rule("sub.example.com", attributes=(first,))
+        taken = [
+            rule("other.org", FULL), rule("other.org", FULL, (first,)),
+            rule("other.org", FULL, (second,)),
+            rule("elsewhere.org", attributes=(first, second)),
+            rule(r"^example\.com$", 1, (first,)), rule(r"^example\.com$", 1, (second,)),
+            rule("example", 0, (second,)),
+        ]
+        for earlier, retained in (([parent, child, child_suffix], [rule("example.com")]),
+                                 ([child, child_suffix], [rule("api.example.com", FULL), rule("sub.example.com")])):
+            source, database = categories(earlier + taken)
+            entries = geo.parse_geosites(database)
+            source_entries = geo.parse_geosites(source)
+            self.assertEqual(entries["upstream"], source_entries["upstream"])
+            self.assertEqual(list(geo.domain_records(entries["upstream"])), earlier + taken)
+            kept = retained + [rule("other.org", FULL), rule("elsewhere.org"),
+                               rule(r"^example\.com$", 1), rule("example", 0)]
+            self.assertEqual(list(geo.domain_records(entries[geo.AGGREGATE_CODE])), kept)
+            self.assertEqual(list(geo.domain_records(entries[geo.TLD_CODE])),
+                             list(map(geo.root_domain, geo.TLD_SUFFIXES)) + kept)
+            stats, _ = validate_aggregates(source_entries, entries, ("upstream",), ())
+            self.assertEqual(stats[geo.AGGREGATE_CODE]["identical_duplicates"], 3)
+            self.assertEqual(stats[geo.AGGREGATE_CODE]["removed_attributes"], len(earlier) + 7)
+
+    def test_tld_validator_checks_full_unfiltered_input(self):
+        genuine = rule("foo.ru.", FULL)
+        source, database = categories([genuine])
+        entries = geo.parse_geosites(database)
+        zones = list(map(geo.root_domain, geo.TLD_SUFFIXES))
+        entries[geo.TLD_CODE] = geo.encode_category(geo.TLD_CODE, zones)
+        with self.assertRaisesRegex(ValueError, r"geocat-tld: missing.*foo.ru"):
+            validate_aggregates(geo.parse_geosites(source), entries, ("upstream",), ())
+
+    def test_unknown_fields_survive_dat_preparation_even_inside_fixed_zones(self):
+        extra = b"\x20\x01"
+        source, database = categories([rule("opaque.ru", FULL, (attr("special"),), extra)])
+        entries = geo.parse_geosites(database)
+        clean = rule("opaque.ru", FULL, extra=extra)
+        for code in geo.AGGREGATE_CODES:
+            self.assertIn(clean, geo.domain_records(entries[code]))
+        validate_aggregates(geo.parse_geosites(source), entries, ("upstream",), ())
+
+    def test_diff_displays_attribute_cleanup_and_dedup_separately_from_coverage_changes(self):
+        first, second = attr("one"), attr("two")
+        records = [rule("example.com"), rule("child.example.com", FULL, (first,)),
+                   rule("exact.net", FULL, (first,)), rule("exact.net", FULL, (second,)),
+                   rule("one.ru", FULL, (first,)), rule("without-parent.net", FULL)]
+        source, database = categories(records[:-1])
+        old = source + geo.length_delimited(1, geo.encode_category(geo.TLD_CODE, records))
+        current = geo.parse_geosites(database)
+        _, witnesses = validate_aggregates(geo.parse_geosites(source), current, ("upstream",), ())
+        diff = diff_file("geosite.dat", old, database)
+        annotate_aggregate_changes(diff, current, witnesses)
+        report = "\n".join(render_diffs([diff]))
+        self.assertIn("атрибуты удалены у 1 зап.", report)
+        self.assertIn("объединено после очистки атрибутов — 1 зап.", report)
+        self.assertNotIn("➖ <code>full:exact.net", report)
+        self.assertIn("семантическая оптимизация, покрыто <code>domain:example.com</code>", report)
+        self.assertIn("TLD-оптимизация, покрыто <code>domain:ru</code>", report)
+        self.assertIn("➖ <code>full:without-parent.net</code>\n", report)
