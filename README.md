@@ -155,7 +155,7 @@ ru
 </details>
 
 <details>
-<summary>Ручные домены geocat-ru — 73</summary>
+<summary>Ручные домены geocat-ru — 75</summary>
 
 ```text
 dom.ru
@@ -231,6 +231,8 @@ platichastyami.ru
 plait.ru
 mokka.ru
 paylate.ru
+rigla.ru
+101hotels.com
 ```
 
 </details>

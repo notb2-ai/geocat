@@ -30,8 +30,8 @@
     "skyeng"
   ],
   "source_bytes": 91728567,
-  "output_bytes": 93186,
-  "output_sha256": "8726ca56c44dfba060cd2885e5c25e4805d7103a9587719f73d0703e69790573",
+  "output_bytes": 93238,
+  "output_sha256": "f1da4975c400fc2b8b67535b134c982c4badbf8ecea98ccea42e78e213d20ea1",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -105,7 +105,9 @@
     "platichastyami.ru",
     "plait.ru",
     "mokka.ru",
-    "paylate.ru"
+    "paylate.ru",
+    "rigla.ru",
+    "101hotels.com"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
   "release_tag": "202612051228",
@@ -141,8 +143,8 @@
     "sber": 100,
     "headhunter": 8,
     "skyeng": 2,
-    "geocat-ru": 2069,
-    "geocat-tld": 738
+    "geocat-ru": 2071,
+    "geocat-tld": 739
   },
-  "rule_count": 4870
+  "rule_count": 4873
 }
