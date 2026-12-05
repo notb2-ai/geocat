@@ -1,4 +1,4 @@
-"""Compile the aggregate GeoCat GeoSite category for sing-box."""
+"""Compile the aggregate GeoCat GeoSite categories for sing-box."""
 
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from scripts.build_geosite_lite import AGGREGATE_CODE, parse_geosites, protobuf_fields, varint_read
+from scripts.build_geosite_lite import AGGREGATE_CODES, parse_geosites, protobuf_fields, varint_read
 
 
 # Xray Domain.Type: Plain, Regex, RootDomain, Full.
@@ -29,7 +29,8 @@ def site_rule(entry):
         if kind >= len(DOMAIN_FIELDS) or not value:
             raise ValueError(f"Invalid GeoSite rule: {kind}, {value!r}")
         rule.setdefault(DOMAIN_FIELDS[kind], []).append(value)
-    return rule
+    # GeoSite attributes do not affect matching in an unfiltered SRS.
+    return {field: list(dict.fromkeys(values)) for field, values in rule.items()}
 
 
 def verify_compiled_rule(decoded, expected):
@@ -63,33 +64,34 @@ def verify_compiled_rule(decoded, expected):
 
 def build(root, compiler):
     entries = parse_geosites((root / "geosite.dat").read_bytes())
-    if AGGREGATE_CODE not in entries:
-        raise ValueError(f"Missing GeoSite category: {AGGREGATE_CODE}")
-    rule = site_rule(entries[AGGREGATE_CODE])
-    if not rule:
-        raise ValueError(f"Empty rule set: {AGGREGATE_CODE}")
-
     output = root / "sing-box"
-    filename = f"{AGGREGATE_CODE}.srs"
+    filenames = [f"{code}.srs" for code in AGGREGATE_CODES]
     with TemporaryDirectory(dir=root) as directory:
         staging = Path(directory)
-        source = staging / "rules.json"
-        target = staging / filename
-        decoded = staging / "decoded.json"
-        # Version 2 supports all emitted fields and is readable since sing-box 1.10.
-        source.write_text(json.dumps({"version": SRS_VERSION, "rules": [rule]}), encoding="utf-8")
-        subprocess.run([compiler, "rule-set", "compile", "--output", str(target), str(source)], check=True)
-        if not target.stat().st_size:
-            raise ValueError(f"Empty compiled rule set: {filename}")
-        subprocess.run([compiler, "rule-set", "decompile", "--output", str(decoded), str(target)], check=True)
-        verify_compiled_rule(json.loads(decoded.read_text(encoding="utf-8")), rule)
+        for code, filename in zip(AGGREGATE_CODES, filenames):
+            if code not in entries:
+                raise ValueError(f"Missing GeoSite category: {code}")
+            rule = site_rule(entries[code])
+            if not rule:
+                raise ValueError(f"Empty rule set: {code}")
+            source = staging / f"{code}.json"
+            target = staging / filename
+            decoded = staging / f"{code}-decoded.json"
+            # Version 2 supports all emitted fields and is readable since sing-box 1.10.
+            source.write_text(json.dumps({"version": SRS_VERSION, "rules": [rule]}), encoding="utf-8")
+            subprocess.run([compiler, "rule-set", "compile", "--output", str(target), str(source)], check=True)
+            if not target.stat().st_size:
+                raise ValueError(f"Empty compiled rule set: {filename}")
+            subprocess.run([compiler, "rule-set", "decompile", "--output", str(decoded), str(target)], check=True)
+            verify_compiled_rule(json.loads(decoded.read_text(encoding="utf-8")), rule)
 
         output.mkdir(exist_ok=True)
-        target.replace(output / filename)
+        for filename in filenames:
+            (staging / filename).replace(output / filename)
+            print(f"Compiled and verified sing-box/{filename}")
         for obsolete in output.glob("*.srs"):
-            if obsolete.name != filename:
+            if obsolete.name not in filenames:
                 obsolete.unlink()
-    print(f"Compiled and verified sing-box/{filename}")
 
 
 if __name__ == "__main__":

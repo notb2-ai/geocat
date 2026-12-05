@@ -48,7 +48,8 @@ https://raw.githubusercontent.com/notb2-ai/geocat/main/geoip.dat
 
 ## Подключить в sing-box
 
-[geocat-ru.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs) — единый набор для sing-box. Он собирается из категории `geocat-ru` в `geosite.dat` и включает все выбранные доменные категории и ручные домены GeoCat.
+- [geocat-ru.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs) собирается из категории `geocat-ru` в `geosite.dat` и включает все выбранные доменные категории и ручные домены GeoCat.
+- [geocat-tld.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-tld.srs) собирается из категории `geocat-tld`. Этот набор включает 11 фиксированных зон и правила GeoCat за их пределами. При переключении профиля обнови URL и, если меняешь тег набора, ссылки на него в правилах маршрутизации и DNS.
 
 ```text
 https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs
@@ -235,6 +236,8 @@ geosite:geocat-ru
 ```
 
 `geocat-ru` объединяет все выбранные категории GeoSite и дополнительные доменные правила. Каждая исходная категория доступна отдельно.
+
+`geocat-tld` содержит суффиксы `.ru`, `.su`, `.рф`, `.moscow`, `.москва`, `.tatar`, `.онлайн`, `.сайт`, `.орг`, `.дети`, `.рус` и остальные правила из `geocat-ru`. При сборке точные домены и доменные суффиксы, уже покрытые этими зонами, исключаются из `geocat-tld`. Обе категории и оба SRS обновляются в одном запуске.
 
 Направления direct/proxy/block задаются в клиенте. Все категории, используемые его правилами, должны присутствовать в соответствующей базе.
 
