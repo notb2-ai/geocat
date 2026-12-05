@@ -12,10 +12,10 @@ import time
 
 from scripts.build_geosite_lite import (AGGREGATE_CODE, AGGREGATE_CODES, RELEASE_API, MAX_SOURCE_BYTES,
     TLD_CODE, TLD_SUFFIXES, aggregate_rules, append_aggregate, atomic_write, domain_records, download,
-    parse_geosites, protobuf_fields, root_domain, tld_inputs, trim, unique_domains)
+    parse_geosites, protobuf_fields, root_domain, strip_domain_attributes, tld_inputs, trim, unique_domains)
 from scripts.build_geoip_lite import verify_geoip
 from scripts.category_config import FILES, MANUAL_DOMAINS_FILE, manual_domains, selections, render_catalog
-from scripts.diff_inspector import diff_file, render_diffs
+from scripts.diff_inspector import annotate_aggregate_changes, diff_file, render_diffs
 from scripts.domain_dedup import ROOT_DOMAIN, conservative_retention, verify_coverage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,6 +72,7 @@ def validate_aggregate(records, aggregate, code=AGGREGATE_CODE):
     roots = sum(expected[identity][0] == ROOT_DOMAIN for identity in removed)
     return {
         'after': len(actual),
+        'identical_duplicates': len(records) - len(incoming),
         'removed_root_domain': roots,
         'removed_full': len(removed) - roots,
         'retained_conservative': conservative_retention(actual),
@@ -85,28 +86,32 @@ def validate_aggregates(source_entries, entries, wanted, domains):
     selected = {code: source_entries[code] for code in wanted}
     if any(entries[code] != payload for code, payload in selected.items()):
         raise ValueError('GeoSite: a source category changed')
-    raw = aggregate_rules(selected, domains)
-    unique = unique_domains(raw)
-    duplicates = len(raw) - len(unique)
-    tld_records, covered = tld_inputs(unique)
+    raw, attributed, attributes = aggregate_rules(selected, domains)
     statistics, witnesses = {}, {}
-    for code, records, fixed, covered_by_tld in (
-        (AGGREGATE_CODE, raw, 0, 0),
-        (TLD_CODE, tld_records, len(TLD_SUFFIXES), covered),
-    ):
-        stats, witnesses[code] = validate_aggregate(records, entries[code], code)
-        before = len(raw) + fixed
+    for code, records in ((AGGREGATE_CODE, raw), (TLD_CODE, tld_inputs(raw))):
+        final = entries[code]
+        if any(strip_domain_attributes(record)[1] for record in domain_records(final)):
+            raise ValueError(f'{code}: Domain.Attribute is forbidden in an aggregate')
+        stats, witnesses[code] = validate_aggregate(records, final, code)
+        duplicates = stats['identical_duplicates']
+        covered = 0
+        if code == TLD_CODE:
+            fixed_records = set(map(root_domain, TLD_SUFFIXES))
+            if not fixed_records.issubset(domain_records(final)):
+                raise ValueError(f'{TLD_CODE}: missing fixed zones')
+            for (kind, *_), parent in witnesses[code].items():
+                if parent[1] in TLD_SUFFIXES:
+                    stats['removed_root_domain' if kind == ROOT_DOMAIN else 'removed_full'] -= 1
+                    covered += 1
         statistics[code] = {
-            'before': before,
-            'before_semantic': before - duplicates - covered_by_tld,
-            'identical_duplicates': duplicates,
-            'covered_by_fixed_tld': covered_by_tld,
-            'reduction_percent': round(100 * (before - stats['after']) / before, 2),
+            'before': len(records),
+            'before_semantic': len(records) - duplicates - covered,
+            'records_with_removed_attributes': attributed,
+            'removed_attributes': attributes,
+            'covered_by_fixed_tld': covered,
+            'reduction_percent': round(100 * (len(records) - stats['after']) / len(records), 2),
             **stats,
         }
-    fixed_records = set(map(root_domain, TLD_SUFFIXES))
-    if not fixed_records.issubset(domain_records(entries[TLD_CODE])):
-        raise ValueError(f'{TLD_CODE}: missing fixed zones')
     return statistics, witnesses
 
 
@@ -178,6 +183,7 @@ def build_one(name, release, assets, outdir, build_hash, force=False, *, wanted,
                 source_asset_id=asset['id'], builder_sha256=build_hash,
                 category_counts=counts, rule_count=sum(counts.values()))
     if is_geosite:
+        meta.pop('sing_box', None)  # Only the verified SRS build can report these artifacts.
         meta['semantic_optimization'] = optimization
     if name == 'geoip.dat':
         meta['geoip_private_cidr_count'] = counts.get('private', 0)
@@ -204,7 +210,7 @@ def last_change_line(previous_status, diffs, checked_at):
             counts.append(f"+{diff['added']}")
         if diff['removed']:
             counts.append(f"−{diff['removed']}")
-        changes.append(f"{labels[diff['file']]} {' / '.join(counts)}")
+        changes.append(f"{labels[diff['file']]} {' / '.join(counts) or 'очистка атрибутов'}")
     if not changes:
         return next((line for line in previous_status.splitlines()
                      if line.startswith(LAST_CHANGE_PREFIX)), '')
@@ -230,19 +236,21 @@ def render_report(report, diffs=(), previous_status=''):
     if optimization := report.get('semantic_optimization'):
         lines.extend([
             '', '## Оптимизация агрегатов GeoSite', '',
-            '| Категория | Вход | После | Дубликаты | Покрыты TLD | До семантической дедупликации | '
+            '| Категория | Вход | После | Записей с очищенными атрибутами | Атрибутов удалено | '
+            'Дубликаты | Покрыты TLD | До семантической дедупликации | '
             'Удалено RootDomain | Удалено Full | Сохранены по метаданным или формату | Сокращение | Покрытие |',
-            '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|',
+            '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|',
         ])
         for code, stats in optimization.items():
             lines.append(
-                f'| `{code}` | {stats["before"]} | {stats["after"]} | {stats["identical_duplicates"]} | '
+                f'| `{code}` | {stats["before"]} | {stats["after"]} | {stats["records_with_removed_attributes"]} | '
+                f'{stats["removed_attributes"]} | {stats["identical_duplicates"]} | '
                 f'{stats["covered_by_fixed_tld"]} | {stats["before_semantic"]} | {stats["removed_root_domain"]} | '
                 f'{stats["removed_full"]} | {stats["retained_conservative"]} | '
                 f'{stats["reduction_percent"]:.2f}% | Эквивалентно |'
             )
         lines.extend(['', f'В исходный счётчик `{TLD_CODE}` входят {len(TLD_SUFFIXES)} фиксированных зон. '
-                      'Покрытие проверено относительно входных правил каждой категории, после штатного отбора зон.'])
+                      'Покрытие проверено относительно полного нефильтрованного входа каждой категории.'])
     lines.extend(render_diffs(diffs))
     return '\n'.join(lines) + '\n'
 
@@ -288,9 +296,8 @@ def run(outdir, force=False, config_dir=None, changes=None, *, domains_add='', d
             path = outdir / name
             previous = path.read_bytes() if path.exists() else b''
             diff = diff_file(name, previous, output)
-            for category in diff['categories']:
-                covered = witnesses.get(category['category'], {})
-                category['optimized'] = {item: covered[item] for item, _ in category['removed'] if item in covered}
+            if witnesses:
+                annotate_aggregate_changes(diff, parse_geosites(output), witnesses)
             diffs.append(diff)
         except Exception as exc:
             print(f'::warning::{name}: Diff Inspector unavailable: {type(exc).__name__}', flush=True)

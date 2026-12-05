@@ -1,28 +1,41 @@
 """Compile the aggregate GeoCat GeoSite categories for sing-box."""
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from scripts.build_geosite_lite import AGGREGATE_CODES, domain_records, domain_rule, parse_geosites
+from scripts.build_geosite_lite import AGGREGATE_CODES, atomic_write, domain_records, domain_rule, parse_geosites
 from scripts.domain_dedup import FULL, ROOT_DOMAIN, deduplicate, verify_coverage
 
 
 # Xray Domain.Type: Plain, Regex, RootDomain, Full.
 DOMAIN_FIELDS = ("domain_keyword", "domain_regex", "domain_suffix", "domain")
 SRS_VERSION = 2
+REGEX = 1
+REPORT_MARKER = "\n<!-- sing-box-report -->\n"
 
 
 def site_rule(entry):
     projected = {}
     for domain in domain_records(entry):
-        kind, value, _, _ = domain_rule(domain)
+        kind, value, attrs, unknown = domain_rule(domain)
+        if attrs:
+            raise ValueError(f"Domain.Attribute in aggregate rule {value!r}")
+        if unknown:
+            raise ValueError(f"Cannot prove sing-box equivalence for {value!r}: unknown GeoSite protobuf fields")
         if (kind >= len(DOMAIN_FIELDS) or not value
                 or (kind in (ROOT_DOMAIN, FULL) and any(mark in value for mark in "\r\n"))):
             raise ValueError(f"Invalid GeoSite rule: {kind}, {value!r}")
-        # sing-box matches the unfiltered category and has no protobuf metadata.
+        if kind != REGEX and value != value.lower():
+            # Xray lowercases non-regex patterns before matching. sing-box
+            # lowercases the queried name, but compiles patterns as supplied.
+            # ASCII casing is exact in both kernels; leave the DAT bytes alone.
+            if kind not in (ROOT_DOMAIN, FULL) or not value.isascii():
+                raise ValueError(f"Cannot prove sing-box equivalence while preserving the pattern {value!r}")
+            value = value.lower()
         projected[kind, value] = (kind, value, (), ())
     kept = deduplicate(projected)
     verify_coverage(projected, kept, category="sing-box DAT projection")
@@ -76,6 +89,7 @@ def build(root, compiler):
     entries = parse_geosites((root / "geosite.dat").read_bytes())
     output = root / "sing-box"
     filenames = [f"{code}.srs" for code in AGGREGATE_CODES]
+    verified = {}
     with TemporaryDirectory(dir=root) as directory:
         staging = Path(directory)
         for code, filename in zip(AGGREGATE_CODES, filenames):
@@ -93,16 +107,78 @@ def build(root, compiler):
             if not target.stat().st_size:
                 raise ValueError(f"Empty compiled rule set: {filename}")
             subprocess.run([compiler, "rule-set", "decompile", "--output", str(decoded), str(target)], check=True)
-            verify_compiled_rule(json.loads(decoded.read_text(encoding="utf-8")), rule)
+            decompiled = json.loads(decoded.read_text(encoding="utf-8"))
+            verify_compiled_rule(decompiled, rule)
+            actual = {
+                field: {values} if isinstance(values, str) else set(values)
+                for field, values in decompiled["rules"][0].items()
+            }
+            counts = {field: len(values) for field, values in actual.items()}
+            binary = target.read_bytes()
+            original = [domain_rule(record) for record in domain_records(entries[code])]
+            dat_values = {}
+            for kind, value, *_ in original:
+                dat_values.setdefault(DOMAIN_FIELDS[kind], set()).add(value)
+            dat_rules = len(original)
+            verified[code] = {
+                "dat_rules": dat_rules,
+                "srs_rules": sum(counts.values()),
+                "rule_counts": counts,
+                "bytes": len(binary),
+                "sha256": hashlib.sha256(binary).hexdigest(),
+                "version": SRS_VERSION,
+                "equivalence": "verified",
+                "representation_changed": (
+                    actual != dat_values
+                    or dat_rules != sum(counts.values())
+                ),
+            }
 
         output.mkdir(exist_ok=True)
         for filename in filenames:
-            (staging / filename).replace(output / filename)
+            compiled = staging / filename
+            published = output / filename
+            if not published.exists() or published.read_bytes() != compiled.read_bytes():
+                compiled.replace(published)
             print(f"Compiled and verified sing-box/{filename}")
         for obsolete in output.glob("*.srs"):
             if obsolete.name not in filenames:
                 obsolete.unlink()
+    return verified
+
+
+def write_summary(root, verified):
+    geosite_path = root / "metadata/geosite.dat.json"
+    status_path = root / "metadata/status.json"
+    report_path = root / "STATUS.md"
+    geosite = json.loads(geosite_path.read_text(encoding="utf-8"))
+    status = json.loads(status_path.read_text(encoding="utf-8"))
+    report = report_path.read_text(encoding="utf-8").split(REPORT_MARKER, 1)[0].rstrip()
+    dat = next(row for row in status["files"] if row["file"] == "geosite.dat")
+    digest = hashlib.sha256((root / "geosite.dat").read_bytes()).hexdigest()
+    if digest != geosite["output_sha256"] or digest != dat["sha256"]:
+        raise ValueError("sing-box: GeoSite checksum mismatch in build metadata")
+    if any(stats["dat_rules"] != geosite["category_counts"][code] for code, stats in verified.items()):
+        raise ValueError("sing-box: GeoSite rule count mismatch in build metadata")
+
+    lines = [
+        "", "## Проверенные DAT и SRS", "",
+        "| Категория | Записей DAT | Записей SRS v2 | SRS, байт | Покрытие |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for code, stats in verified.items():
+        coverage = "Эквивалентное представление" if stats["representation_changed"] else "Эквивалентно"
+        lines.append(
+            f'| `{code}` | {stats["dat_rules"]} | {stats["srs_rules"]} | {stats["bytes"]} | {coverage} |'
+        )
+    lines.extend(["", f'Общий `geosite.dat` — {dat["bytes"]:,} байт. '
+                      'SHA-256 DAT и SRS указаны в [метаданных](metadata/geosite.dat.json).'])
+    for path, metadata in ((geosite_path, geosite), (status_path, status)):
+        metadata["sing_box"] = verified
+        atomic_write(path, (json.dumps(metadata, indent=2, ensure_ascii=False) + "\n").encode())
+    atomic_write(report_path, (report + "\n" + REPORT_MARKER + "\n".join(lines) + "\n").encode())
 
 
 if __name__ == "__main__":
-    build(Path.cwd(), sys.argv[1])
+    root = Path.cwd()
+    write_summary(root, build(root, sys.argv[1]))
