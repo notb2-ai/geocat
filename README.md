@@ -98,7 +98,7 @@ GitHub Actions проверяет новые базы ежедневно в 16:1
 
 <!-- categories:start -->
 <details>
-<summary>GeoSite — категорий: 28 — показать список</summary>
+<summary>GeoSite — категорий: 29 — показать список</summary>
 
 ```text
 ru-available-only-inside
@@ -129,6 +129,7 @@ sber
 headhunter
 skyeng
 geocat-ru
+geocat-tld
 ```
 
 </details>

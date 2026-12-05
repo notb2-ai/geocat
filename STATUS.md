@@ -1,10 +1,768 @@
 # GeoCat — статус обновлений
 
-Последняя успешная проверка: **05.12.2026 00:28:08 МСК**.
+Последняя успешная проверка: **05.12.2026 17:33:10 МСК**.
 
 | Файл | Статус |
 |---|---|
-| geosite.dat | ✅ Проверен — изменений нет |
+| geosite.dat | 🆕 Обновлён |
 | geoip.dat | ✅ Проверен — изменений нет |
 
-**Последнее изменение правил:** [05.12.2026 00:21:21 МСК · GeoSite +57](https://github.com/notb2-ai/geocat/actions/runs/47427753702)
+**Последнее изменение правил:** [05.12.2026 17:33:10 МСК · GeoSite +738](https://github.com/notb2-ai/geocat/actions/runs/47531150946)
+
+| Категория GeoSite | Записей |
+|---|---:|
+| `geocat-ru` | 2069 |
+| `geocat-tld` | 738 |
+
+Фиксированные зоны: 11. Записей, покрытых зонами: 1342.
+
+## 🔍 Что изменилось
+
+**`geosite.dat`**: добавлено **738**, удалено **0**.
+
+<details>
+<summary><code>geocat-tld</code>: +738 / −0 (было 0, стало 738)</summary>
+
+- ➕ <code>domain:1917live.red</code>
+- ➕ <code>domain:24h.tv</code>
+- ➕ <code>domain:2gis.ae</code>
+- ➕ <code>domain:2gis.am</code>
+- ➕ <code>domain:2gis.az</code>
+- ➕ <code>domain:2gis.by</code>
+- ➕ <code>domain:2gis.com</code>
+- ➕ <code>domain:2gis.com.cy</code>
+- ➕ <code>domain:2gis.cz</code>
+- ➕ <code>domain:2gis.ge</code>
+- ➕ <code>domain:2gis.kg</code>
+- ➕ <code>domain:2gis.kz</code>
+- ➕ <code>domain:2gis.tech</code>
+- ➕ <code>domain:2gis.tj</code>
+- ➕ <code>domain:2gis.uz</code>
+- ➕ <code>domain:4epenaxa.com</code>
+- ➕ <code>domain:5post.market</code>
+- ➕ <code>domain:accesspoint.uz</code>
+- ➕ <code>domain:acmvid.com</code>
+- ➕ <code>domain:actualidad-rt.com</code>
+- ➕ <code>domain:admkamyshin.info</code>
+- ➕ <code>domain:ads.viqeo.tv [attrs: ads=bool:True]</code>
+- ➕ <code>domain:ads.yandex [attrs: ads=bool:True]</code>
+- ➕ <code>domain:adsadvisor.io [attrs: ads=bool:True]</code>
+- ➕ <code>domain:adv.vk.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:adv.yandex.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:afisha.com</code>
+- ➕ <code>domain:ahilesva.info</code>
+- ➕ <code>domain:alefbank.com</code>
+- ➕ <code>domain:alfa.me</code>
+- ➕ <code>domain:alfabank.st</code>
+- ➕ <code>domain:algoritmika.org</code>
+- ➕ <code>domain:alice.yandex.net</code>
+- ➕ <code>domain:amediateka.com</code>
+- ➕ <code>domain:analytics.vk.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:aodahl.com</code>
+- ➕ <code>domain:appmetrica.yandex.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:appmetrica.yandex.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:appmetrica.yango.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:armgs.team</code>
+- ➕ <code>domain:artel.watch</code>
+- ➕ <code>domain:arteldoc.com</code>
+- ➕ <code>domain:arteldoc.tv</code>
+- ➕ <code>domain:asiangooglenetwork.com</code>
+- ➕ <code>domain:atomyze.tech</code>
+- ➕ <code>domain:attachmy.com</code>
+- ➕ <code>domain:autoru.me</code>
+- ➕ <code>domain:aviasales.com</code>
+- ➕ <code>domain:avito.com</code>
+- ➕ <code>domain:avito.st</code>
+- ➕ <code>domain:avito.tech</code>
+- ➕ <code>domain:avs.io</code>
+- ➕ <code>domain:baltnews.com</code>
+- ➕ <code>domain:baltnews.lt</code>
+- ➕ <code>domain:bank131.com</code>
+- ➕ <code>domain:baranky.com</code>
+- ➕ <code>domain:bargipsy.com</code>
+- ➕ <code>domain:barnaul.org</code>
+- ➕ <code>domain:beeline.tv</code>
+- ➕ <code>domain:best2pay.net</code>
+- ➕ <code>domain:bitrix.info</code>
+- ➕ <code>domain:bitrix24.com</code>
+- ➕ <code>domain:bitrix24.net</code>
+- ➕ <code>domain:bitrix24.tech</code>
+- ➕ <code>domain:bitrix24public.com</code>
+- ➕ <code>domain:bitrixphone.com</code>
+- ➕ <code>domain:bitrixsoft.com</code>
+- ➕ <code>domain:bizmrg.com</code>
+- ➕ <code>domain:book1917.live</code>
+- ➕ <code>domain:boosty.to</code>
+- ➕ <code>domain:bps-sberbank.by</code>
+- ➕ <code>domain:cabconnect.org</code>
+- ➕ <code>domain:cdek.shopping</code>
+- ➕ <code>domain:cdn-vk.net</code>
+- ➕ <code>domain:cdnvideohub.com</code>
+- ➕ <code>domain:chizhik.club</code>
+- ➕ <code>domain:cian.site</code>
+- ➕ <code>domain:ciciq.net</code>
+- ➕ <code>domain:cloudru.cn</code>
+- ➕ <code>domain:clstorage.net</code>
+- ➕ <code>domain:cm.expert</code>
+- ➕ <code>domain:codeseason.by</code>
+- ➕ <code>domain:copymonkey.app</code>
+- ➕ <code>domain:cups.online</code>
+- ➕ <code>domain:dahlmessenger.com</code>
+- ➕ <code>domain:datacloudmy.com</code>
+- ➕ <code>domain:dbo-dengi.online</code>
+- ➕ <code>domain:de-rt.com</code>
+- ➕ <code>domain:de-rt.org</code>
+- ➕ <code>domain:de-rtnews.com</code>
+- ➕ <code>domain:de-rtnews.net</code>
+- ➕ <code>domain:dert.online</code>
+- ➕ <code>domain:dert.site</code>
+- ➕ <code>domain:dert.tech</code>
+- ➕ <code>domain:dev-my.com</code>
+- ➕ <code>domain:dev-my.games</code>
+- ➕ <code>domain:devmachine.ai</code>
+- ➕ <code>domain:dodois.com</code>
+- ➕ <code>domain:dodois.io</code>
+- ➕ <code>domain:dodopizza.com</code>
+- ➕ <code>domain:dodostatic.net</code>
+- ➕ <code>domain:donationalerts.com</code>
+- ➕ <code>domain:driveawaytaxi.org</code>
+- ➕ <code>domain:drobbox.pro</code>
+- ➕ <code>domain:drom.com</code>
+- ➕ <code>domain:durovscode.com</code>
+- ➕ <code>domain:eadaily.com</code>
+- ➕ <code>domain:eadaily.info</code>
+- ➕ <code>domain:eadaily.net</code>
+- ➕ <code>domain:eadaily.org</code>
+- ➕ <code>domain:eaptechka.online</code>
+- ➕ <code>domain:eatandsplit.com</code>
+- ➕ <code>domain:edu22.info</code>
+- ➕ <code>domain:emias.info</code>
+- ➕ <code>domain:energotransbank.com</code>
+- ➕ <code>domain:epicevents.gg</code>
+- ➕ <code>domain:es-rt.com</code>
+- ➕ <code>domain:esforce.com</code>
+- ➕ <code>domain:esrt.online</code>
+- ➕ <code>domain:esrt.press</code>
+- ➕ <code>domain:esrt.site</code>
+- ➕ <code>domain:esrt.space</code>
+- ➕ <code>domain:esrt.tech</code>
+- ➕ <code>domain:esrt.website</code>
+- ➕ <code>domain:etna.ai</code>
+- ➕ <code>domain:evrasia.rest</code>
+- ➕ <code>domain:ewisdom.us.kg</code>
+- ➕ <code>domain:fix-price.com</code>
+- ➕ <code>domain:flowwow-images.com</code>
+- ➕ <code>domain:flowwow.com</code>
+- ➕ <code>domain:freeassange.tech</code>
+- ➕ <code>domain:freede.tech</code>
+- ➕ <code>domain:freedert.online</code>
+- ➕ <code>domain:funpay.com</code>
+- ➕ <code>domain:gazetarussa.com.br</code>
+- ➕ <code>domain:gazprombank.com</code>
+- ➕ <code>domain:gazprombank.investments</code>
+- ➕ <code>domain:geekbrains.com</code>
+- ➕ <code>domain:gerwin.io</code>
+- ➕ <code>domain:getsynapse.io</code>
+- ➕ <code>domain:giga.chat</code>
+- ➕ <code>domain:gogettaxi.org</code>
+- ➕ <code>domain:goicq.org</code>
+- ➕ <code>domain:gorzdrav.org</code>
+- ➕ <code>domain:goup.ai</code>
+- ➕ <code>domain:gramotei.online</code>
+- ➕ <code>domain:green-box-tv.com</code>
+- ➕ <code>domain:greywallpass.com</code>
+- ➕ <code>domain:gw2ru.com</code>
+- ➕ <code>domain:hayya.ae</code>
+- ➕ <code>domain:hellodoc.app</code>
+- ➕ <code>domain:hh.by</code>
+- ➕ <code>domain:hh.com</code>
+- ➕ <code>domain:hh.kz</code>
+- ➕ <code>domain:home.bank</code>
+- ➕ <code>domain:hva.im</code>
+- ➕ <code>domain:icq-download.com</code>
+- ➕ <code>domain:icq-mobile.com</code>
+- ➕ <code>domain:icq-online.com</code>
+- ➕ <code>domain:icq-phone.com</code>
+- ➕ <code>domain:icq-phone.org</code>
+- ➕ <code>domain:icq.asia</code>
+- ➕ <code>domain:icq.at</code>
+- ➕ <code>domain:icq.biz</code>
+- ➕ <code>domain:icq.com</code>
+- ➕ <code>domain:icq.de</code>
+- ➕ <code>domain:icq.eu</code>
+- ➕ <code>domain:icq.fr</code>
+- ➕ <code>domain:icq.im</code>
+- ➕ <code>domain:icq.lt</code>
+- ➕ <code>domain:icq.mobi</code>
+- ➕ <code>domain:icq.org</code>
+- ➕ <code>domain:icq.sg</code>
+- ➕ <code>domain:icq2mobile.com</code>
+- ➕ <code>domain:icq5.com</code>
+- ➕ <code>domain:icqanywhere.com</code>
+- ➕ <code>domain:icqbrasil.com</code>
+- ➕ <code>domain:icqbrazil.com</code>
+- ➕ <code>domain:icqchat.com</code>
+- ➕ <code>domain:icqflirting.com</code>
+- ➕ <code>domain:icqgame.com</code>
+- ➕ <code>domain:icqgames.com</code>
+- ➕ <code>domain:icqkids.com</code>
+- ➕ <code>domain:icqmail.com</code>
+- ➕ <code>domain:icqmail.net</code>
+- ➕ <code>domain:icqonline.com</code>
+- ➕ <code>domain:icqpassword.com</code>
+- ➕ <code>domain:icqpeople.com</code>
+- ➕ <code>domain:icqservers.com</code>
+- ➕ <code>domain:icqservice.com</code>
+- ➕ <code>domain:icqsupportteam.com</code>
+- ➕ <code>domain:icqsystem.com</code>
+- ➕ <code>domain:icqsystems.com</code>
+- ➕ <code>domain:icqtoday.com</code>
+- ➕ <code>domain:icqtutor.com</code>
+- ➕ <code>domain:icqvideo.com</code>
+- ➕ <code>domain:it-territory.com</code>
+- ➕ <code>domain:ivi.tv</code>
+- ➕ <code>domain:ivicdn.tv</code>
+- ➕ <code>domain:ixbt.com</code>
+- ➕ <code>domain:ixbt.games</code>
+- ➕ <code>domain:ixbt.market</code>
+- ➕ <code>domain:ixbt.media</code>
+- ➕ <code>domain:ixbt.pro</code>
+- ➕ <code>domain:ixbt.shop</code>
+- ➕ <code>domain:ixbt.site</code>
+- ➕ <code>domain:ixbt.video</code>
+- ➕ <code>domain:jinrieluosi.cn</code>
+- ➕ <code>domain:jivo.chat</code>
+- ➕ <code>domain:jivochat.co.in</code>
+- ➕ <code>domain:jivochat.co.za</code>
+- ➕ <code>domain:jivochat.com</code>
+- ➕ <code>domain:jivochat.com.br</code>
+- ➕ <code>domain:jivochat.com.co</code>
+- ➕ <code>domain:jivochat.com.pe</code>
+- ➕ <code>domain:jivochat.com.tr</code>
+- ➕ <code>domain:jivochat.de</code>
+- ➕ <code>domain:jivochat.es</code>
+- ➕ <code>domain:jivochat.ng</code>
+- ➕ <code>domain:jivosite.com</code>
+- ➕ <code>domain:joyreactor.cc</code>
+- ➕ <code>domain:jump.taxi</code>
+- ➕ <code>domain:justveryok.com</code>
+- ➕ <code>domain:kaspiysk.org</code>
+- ➕ <code>domain:kchr.info</code>
+- ➕ <code>domain:keyboardmen.com</code>
+- ➕ <code>domain:khangar.net</code>
+- ➕ <code>domain:khural.org</code>
+- ➕ <code>domain:kinescopecdn.net</code>
+- ➕ <code>domain:kinopoisk-ru.clstorage.net</code>
+- ➕ <code>domain:kinorium.com</code>
+- ➕ <code>domain:knightspeak.com</code>
+- ➕ <code>domain:kontur-inc.com</code>
+- ➕ <code>domain:kontur.host</code>
+- ➕ <code>domain:koronapay.com</code>
+- ➕ <code>domain:koshelek.app</code>
+- ➕ <code>domain:kp.yandex.net</code>
+- ➕ <code>domain:ktalk.host</code>
+- ➕ <code>domain:ktech.team</code>
+- ➕ <code>domain:lenta.com</code>
+- ➕ <code>domain:lenta.tech</code>
+- ➕ <code>domain:lovina.app</code>
+- ➕ <code>domain:magnit.com</code>
+- ➕ <code>domain:mailicq.org</code>
+- ➕ <code>domain:mandarin.io</code>
+- ➕ <code>domain:maritimebank.com</code>
+- ➕ <code>domain:mcs.st</code>
+- ➕ <code>domain:medrocket.me</code>
+- ➕ <code>domain:medsi.com</code>
+- ➕ <code>domain:medsi.pro</code>
+- ➕ <code>domain:megafon.cloud</code>
+- ➕ <code>domain:megafon.com</code>
+- ➕ <code>domain:megamarket.tech</code>
+- ➕ <code>domain:mel.fm</code>
+- ➕ <code>domain:memealerts.com</code>
+- ➕ <code>domain:meteum.ai</code>
+- ➕ <code>domain:metrics.viqeo.tv [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:metrika.yandex.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:metrika.yandex.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:mirabilis.com</code>
+- ➕ <code>domain:mirandaicq.com</code>
+- ➕ <code>domain:mobile-icq.com</code>
+- ➕ <code>domain:mobileicq.com</code>
+- ➕ <code>domain:moex.com</code>
+- ➕ <code>domain:more.tv</code>
+- ➕ <code>domain:moscow</code>
+- ➕ <code>domain:mosmetro.tech</code>
+- ➕ <code>domain:movika.com</code>
+- ➕ <code>domain:mp.world</code>
+- ➕ <code>domain:mpgw-my.com</code>
+- ➕ <code>domain:mradx.net</code>
+- ➕ <code>domain:ms.vk.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:mts-ws.net</code>
+- ➕ <code>domain:murom.info</code>
+- ➕ <code>domain:mvk.com</code>
+- ➕ <code>domain:my-manager-account.com</code>
+- ➕ <code>domain:my.com</code>
+- ➕ <code>domain:my.games</code>
+- ➕ <code>domain:myadx.net [attrs: ads=bool:True]</code>
+- ➕ <code>domain:mycdn.me</code>
+- ➕ <code>domain:mytopf.com</code>
+- ➕ <code>domain:mytrk.link</code>
+- ➕ <code>domain:naydex.net</code>
+- ➕ <code>domain:neon.click [attrs: ads=bool:True]</code>
+- ➕ <code>domain:netmonet.co</code>
+- ➕ <code>domain:netschool.website</code>
+- ➕ <code>domain:noticias-rt.com</code>
+- ➕ <code>domain:notimundo.press</code>
+- ➕ <code>domain:novoshakhtinsk.org</code>
+- ➕ <code>domain:ntagil.org</code>
+- ➕ <code>domain:o7.com</code>
+- ➕ <code>domain:odnoklasniki.by</code>
+- ➕ <code>domain:odnoklasniki.ua</code>
+- ➕ <code>domain:odnoklassniki.am</code>
+- ➕ <code>domain:odnoklassniki.by</code>
+- ➕ <code>domain:odnoklassniki.co.ee</code>
+- ➕ <code>domain:odnoklassniki.eu</code>
+- ➕ <code>domain:odnoklassniki.lv</code>
+- ➕ <code>domain:odnoklassniki.tj</code>
+- ➕ <code>domain:ok.me</code>
+- ➕ <code>domain:okko.sport</code>
+- ➕ <code>domain:okko.tv</code>
+- ➕ <code>domain:okkoapi.tv</code>
+- ➕ <code>domain:okl.lt</code>
+- ➕ <code>domain:okolo.app</code>
+- ➕ <code>domain:opennet.dev</code>
+- ➕ <code>domain:oskelly.co</code>
+- ➕ <code>domain:oskol.city</code>
+- ➕ <code>domain:ostin.com</code>
+- ➕ <code>domain:ozon.app</code>
+- ➕ <code>domain:ozon.by</code>
+- ➕ <code>domain:ozon.com</code>
+- ➕ <code>domain:ozon.com.by</code>
+- ➕ <code>domain:ozon.com.kz</code>
+- ➕ <code>domain:ozon.dev</code>
+- ➕ <code>domain:ozon.express</code>
+- ➕ <code>domain:ozon.global</code>
+- ➕ <code>domain:ozon.kz</code>
+- ➕ <code>domain:ozon.li</code>
+- ➕ <code>domain:ozon.market</code>
+- ➕ <code>domain:ozon.tech</code>
+- ➕ <code>domain:ozon.tm</code>
+- ➕ <code>domain:ozon.travel</code>
+- ➕ <code>domain:ozoncamp.pro</code>
+- ➕ <code>domain:ozoncom.by</code>
+- ➕ <code>domain:ozonglobalevents.com</code>
+- ➕ <code>domain:ozonpartners.by</code>
+- ➕ <code>domain:ozonrocet.by</code>
+- ➕ <code>domain:ozonroket.by</code>
+- ➕ <code>domain:ozonru.co.il</code>
+- ➕ <code>domain:ozonru.com</code>
+- ➕ <code>domain:ozonru.eu</code>
+- ➕ <code>domain:ozonru.me</code>
+- ➕ <code>domain:ozonusercontent.com</code>
+- ➕ <code>domain:pachca.com</code>
+- ➕ <code>domain:paygine.com</code>
+- ➕ <code>domain:payonlinesystem.com</code>
+- ➕ <code>domain:payselection.com</code>
+- ➕ <code>domain:payture.com</code>
+- ➕ <code>domain:paywb.com</code>
+- ➕ <code>domain:payzonaecom.com</code>
+- ➕ <code>domain:perekrestok.com</code>
+- ➕ <code>domain:pixonic.com</code>
+- ➕ <code>domain:pobeda.page</code>
+- ➕ <code>domain:polza.ai</code>
+- ➕ <code>domain:poudobnee.com</code>
+- ➕ <code>domain:pravmir.com</code>
+- ➕ <code>domain:premier.one</code>
+- ➕ <code>domain:premiumlive.site</code>
+- ➕ <code>domain:priovtb.com</code>
+- ➕ <code>domain:prod-my.games</code>
+- ➕ <code>domain:prodcontest.com</code>
+- ➕ <code>domain:promodj.com</code>
+- ➕ <code>domain:pskb.com</code>
+- ➕ <code>domain:pvubank.com</code>
+- ➕ <code>domain:pz.help</code>
+- ➕ <code>domain:rabbitcounter.com</code>
+- ➕ <code>domain:rabota.by</code>
+- ➕ <code>domain:rambler.com</code>
+- ➕ <code>domain:rbsgate.com</code>
+- ➕ <code>domain:rbsuat.com</code>
+- ➕ <code>domain:rbth.com</code>
+- ➕ <code>domain:reaviz.com</code>
+- ➕ <code>domain:reg.cloud</code>
+- ➕ <code>domain:reg.com</code>
+- ➕ <code>domain:reso-med.com</code>
+- ➕ <code>domain:restream-media.net</code>
+- ➕ <code>domain:robokassa.com</code>
+- ➕ <code>domain:robotext.io</code>
+- ➕ <code>domain:rocketozon.by</code>
+- ➕ <code>domain:romanovs100.com</code>
+- ➕ <code>domain:rosbank-credit.com</code>
+- ➕ <code>domain:rossiyasegodnya.com</code>
+- ➕ <code>domain:rostaxi.org</code>
+- ➕ <code>domain:rt-school.online</code>
+- ➕ <code>domain:rt.com</code>
+- ➕ <code>domain:rt.rs</code>
+- ➕ <code>domain:rtarabic.com</code>
+- ➕ <code>domain:rtarabic.net</code>
+- ➕ <code>domain:rtarabic.org</code>
+- ➕ <code>domain:rtbrasil.com</code>
+- ➕ <code>domain:rtbrasil.info</code>
+- ➕ <code>domain:rtde.agency</code>
+- ➕ <code>domain:rtde.expert</code>
+- ➕ <code>domain:rtde.express</code>
+- ➕ <code>domain:rtde.info</code>
+- ➕ <code>domain:rtde.life</code>
+- ➕ <code>domain:rtde.live</code>
+- ➕ <code>domain:rtde.me</code>
+- ➕ <code>domain:rtde.media</code>
+- ➕ <code>domain:rtde.online</code>
+- ➕ <code>domain:rtde.org</code>
+- ➕ <code>domain:rtde.press</code>
+- ➕ <code>domain:rtde.site</code>
+- ➕ <code>domain:rtde.team</code>
+- ➕ <code>domain:rtde.tech</code>
+- ➕ <code>domain:rtde.website</code>
+- ➕ <code>domain:rtde.world</code>
+- ➕ <code>domain:rtde.xyz</code>
+- ➕ <code>domain:rtdefree.info</code>
+- ➕ <code>domain:rtdefree.me</code>
+- ➕ <code>domain:rtdefree.online</code>
+- ➕ <code>domain:rtdefree.tech</code>
+- ➕ <code>domain:rtdoc.tv</code>
+- ➕ <code>domain:rtdocumentary.online</code>
+- ➕ <code>domain:rteam.dev</code>
+- ➕ <code>domain:rteam.tech</code>
+- ➕ <code>domain:rtenafrique.tv</code>
+- ➕ <code>domain:rtenfrancais.tv</code>
+- ➕ <code>domain:rtenfrance.tv</code>
+- ➕ <code>domain:rtespanol.com</code>
+- ➕ <code>domain:rtfrance.tv</code>
+- ➕ <code>domain:rtnewsde.com</code>
+- ➕ <code>domain:rtnewsde.online</code>
+- ➕ <code>domain:rtnewsde.pro</code>
+- ➕ <code>domain:rtnewsde.site</code>
+- ➕ <code>domain:rtnewsde.tech</code>
+- ➕ <code>domain:rtnewsru.com</code>
+- ➕ <code>domain:rtrunews.com</code>
+- ➕ <code>domain:rttv.com</code>
+- ➕ <code>domain:ru</code>
+- ➕ <code>domain:ru.ccb.com</code>
+- ➕ <code>domain:rubtsovsk.org</code>
+- ➕ <code>domain:rugpt.io</code>
+- ➕ <code>domain:ruhub.tv</code>
+- ➕ <code>domain:runewsrt.com</code>
+- ➕ <code>domain:ruptly.agency</code>
+- ➕ <code>domain:ruptly.tv</code>
+- ➕ <code>domain:ruptly.video</code>
+- ➕ <code>domain:rurtnews.com</code>
+- ➕ <code>domain:russiabeyond.com</code>
+- ➕ <code>domain:russiaislove.com</code>
+- ➕ <code>domain:russiatoday.com</code>
+- ➕ <code>domain:russiatoday.net</code>
+- ➕ <code>domain:russiatoday.tv</code>
+- ➕ <code>domain:russieactuelle.fr</code>
+- ➕ <code>domain:rustore.team</code>
+- ➕ <code>domain:rustore.tv</code>
+- ➕ <code>domain:rutube.sport</code>
+- ➕ <code>domain:rwbautomation.tech</code>
+- ➕ <code>domain:safeliner.tech</code>
+- ➕ <code>domain:sage-observability.tech</code>
+- ➕ <code>domain:sayeasy.eu</code>
+- ➕ <code>domain:sber-bank.by</code>
+- ➕ <code>domain:sber.pro</code>
+- ➕ <code>domain:sberauto.com</code>
+- ➕ <code>domain:sberbank-tele.com</code>
+- ➕ <code>domain:sberbank.com</code>
+- ➕ <code>domain:sbercloud.tech</code>
+- ➕ <code>domain:seclab.lat</code>
+- ➕ <code>domain:sfunpay.com</code>
+- ➕ <code>domain:shedevrum.ai</code>
+- ➕ <code>domain:shedevrum.com</code>
+- ➕ <code>domain:shop-rt.com</code>
+- ➕ <code>domain:showip.net</code>
+- ➕ <code>domain:skbx.pro</code>
+- ➕ <code>domain:skillbox.com</code>
+- ➕ <code>domain:skillbox.pro</code>
+- ➕ <code>domain:sky.pro</code>
+- ➕ <code>domain:skyeng.net</code>
+- ➕ <code>domain:slavicstar.com</code>
+- ➕ <code>domain:smailru.net</code>
+- ➕ <code>domain:smartmed.pro</code>
+- ➕ <code>domain:smotreshka.tv</code>
+- ➕ <code>domain:sn-esp.site</code>
+- ➕ <code>domain:sobranie.info</code>
+- ➕ <code>domain:sokolov.io</code>
+- ➕ <code>domain:sourcecraft.dev</code>
+- ➕ <code>domain:spasibo.digital</code>
+- ➕ <code>domain:spasibo.market</code>
+- ➕ <code>domain:sputnikglobe.com</code>
+- ➕ <code>domain:sputnikimages.com</code>
+- ➕ <code>domain:sputnikmediabank.com</code>
+- ➕ <code>domain:sputniknews.com</code>
+- ➕ <code>domain:static-storage.net</code>
+- ➕ <code>domain:staticmy.com</code>
+- ➕ <code>domain:su</code>
+- ➕ <code>domain:superjob.com</code>
+- ➕ <code>domain:support-uber.com</code>
+- ➕ <code>domain:swentr.site</code>
+- ➕ <code>domain:t-bank.by</code>
+- ➕ <code>domain:t-finance.group</code>
+- ➕ <code>domain:t-tech.dev</code>
+- ➕ <code>domain:t-tech.team</code>
+- ➕ <code>domain:t.finance</code>
+- ➕ <code>domain:tak-pravilno.com</code>
+- ➕ <code>domain:tamtam.chat</code>
+- ➕ <code>domain:tarantool.io</code>
+- ➕ <code>domain:target.my.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:tatar</code>
+- ➕ <code>domain:taxiaid.org</code>
+- ➕ <code>domain:taxiguru.org</code>
+- ➕ <code>domain:taxitax.org</code>
+- ➕ <code>domain:tbank-online.com</code>
+- ➕ <code>domain:tdev.by</code>
+- ➕ <code>domain:telega.info</code>
+- ➕ <code>domain:telega.me</code>
+- ➕ <code>domain:tinkoff-group.com</code>
+- ➕ <code>domain:tinkoff.ai</code>
+- ➕ <code>domain:tinkoff.com</code>
+- ➕ <code>domain:tinkoffmobile.com</code>
+- ➕ <code>domain:tips.tips</code>
+- ➕ <code>domain:tochka-tech.com</code>
+- ➕ <code>domain:tochka.com</code>
+- ➕ <code>domain:tok.media</code>
+- ➕ <code>domain:tokenator.top</code>
+- ➕ <code>domain:tracker-api.my.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:tracker.my.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:trbcdn.net</code>
+- ➕ <code>domain:turbopages.org</code>
+- ➕ <code>domain:tvoyodbo.online</code>
+- ➕ <code>domain:ubs.com</code>
+- ➕ <code>domain:uma.media</code>
+- ➕ <code>domain:umschool.net</code>
+- ➕ <code>domain:uni.rest</code>
+- ➕ <code>domain:unidraw.io</code>
+- ➕ <code>domain:unirest.tech</code>
+- ➕ <code>domain:unitpay.money</code>
+- ➕ <code>domain:userapi.com</code>
+- ➕ <code>domain:viqeo.tv</code>
+- ➕ <code>domain:viqeotv.com</code>
+- ➕ <code>domain:vk-apps.com</code>
+- ➕ <code>domain:vk-cdn.me</code>
+- ➕ <code>domain:vk-cdn.net</code>
+- ➕ <code>domain:vk-portal.net</code>
+- ➕ <code>domain:vk.cc</code>
+- ➕ <code>domain:vk.com</code>
+- ➕ <code>domain:vk.company</code>
+- ➕ <code>domain:vk.design</code>
+- ➕ <code>domain:vk.kz</code>
+- ➕ <code>domain:vk.link</code>
+- ➕ <code>domain:vk.me</code>
+- ➕ <code>domain:vk.team</code>
+- ➕ <code>domain:vkcache.com</code>
+- ➕ <code>domain:vkcdnservice.com</code>
+- ➕ <code>domain:vkclips.app</code>
+- ➕ <code>domain:vkcloud-static.kz</code>
+- ➕ <code>domain:vkcloud.kz</code>
+- ➕ <code>domain:vkcs.cloud</code>
+- ➕ <code>domain:vkgo.app</code>
+- ➕ <code>domain:vklive.app</code>
+- ➕ <code>domain:vkmessenger.app</code>
+- ➕ <code>domain:vkmessenger.com</code>
+- ➕ <code>domain:vkontakte.com</code>
+- ➕ <code>domain:vkpay.app</code>
+- ➕ <code>domain:vkpay.com</code>
+- ➕ <code>domain:vkpay.io</code>
+- ➕ <code>domain:vkplay.live</code>
+- ➕ <code>domain:vkuser.net</code>
+- ➕ <code>domain:vkuseraudio.com</code>
+- ➕ <code>domain:vkuseraudio.net</code>
+- ➕ <code>domain:vkuserlive.com</code>
+- ➕ <code>domain:vkuserlive.net</code>
+- ➕ <code>domain:vkuservideo.com</code>
+- ➕ <code>domain:vkuservideo.net</code>
+- ➕ <code>domain:vkworkspace.kz</code>
+- ➕ <code>domain:vmailru.net</code>
+- ➕ <code>domain:volganet.net</code>
+- ➕ <code>domain:vtb-direct.com</code>
+- ➕ <code>domain:vtb.com</code>
+- ➕ <code>domain:vtb.tips</code>
+- ➕ <code>domain:vtbglobalperspectives.com</code>
+- ➕ <code>domain:w1.money</code>
+- ➕ <code>domain:warehouse.domains</code>
+- ➕ <code>domain:watchingthehawks.com</code>
+- ➕ <code>domain:wb.am</code>
+- ➕ <code>domain:wb.kg</code>
+- ➕ <code>domain:wb.kz</code>
+- ➕ <code>domain:wbautomation.tech</code>
+- ➕ <code>domain:wbcontent.net</code>
+- ➕ <code>domain:wbr.by</code>
+- ➕ <code>domain:wbstatic.net</code>
+- ➕ <code>domain:wbwh.tech</code>
+- ➕ <code>domain:webvisor.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:webvisor.org [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:wibes.com</code>
+- ➕ <code>domain:wildberries.am</code>
+- ➕ <code>domain:wildberries.by</code>
+- ➕ <code>domain:wildberries.co.il</code>
+- ➕ <code>domain:wildberries.com</code>
+- ➕ <code>domain:wildberries.es</code>
+- ➕ <code>domain:wildberries.eu</code>
+- ➕ <code>domain:wildberries.ge</code>
+- ➕ <code>domain:wildberries.kg</code>
+- ➕ <code>domain:wildberries.kz</code>
+- ➕ <code>domain:wildberries.lt</code>
+- ➕ <code>domain:wildberries.tj</code>
+- ➕ <code>domain:wildberries.tm</code>
+- ➕ <code>domain:wildberries.uz</code>
+- ➕ <code>domain:wink.am</code>
+- ➕ <code>domain:worldcuprussia.com</code>
+- ➕ <code>domain:x5.ai</code>
+- ➕ <code>domain:x5.com</code>
+- ➕ <code>domain:x5.digital</code>
+- ➕ <code>domain:x5.group</code>
+- ➕ <code>domain:x5.media</code>
+- ➕ <code>domain:x5.team</code>
+- ➕ <code>domain:x5.tech</code>
+- ➕ <code>domain:x5static.net</code>
+- ➕ <code>domain:xn-----6kc7adj0c9esa.com</code>
+- ➕ <code>domain:xn----7sbaba0dc6cdn7cxcj.com</code>
+- ➕ <code>domain:xn----7sbabae2a0bnvtsfr4loc.com</code>
+- ➕ <code>domain:xn----7sbbab6bregnh7b8if5b.com</code>
+- ➕ <code>domain:xn----7sbbamm1bv2bh7i.com</code>
+- ➕ <code>domain:xn----8sbaroledu6bi7j.com</code>
+- ➕ <code>domain:xn----8sbeoy5bze.com</code>
+- ➕ <code>domain:xn--80adxhks</code>
+- ➕ <code>domain:xn--80aqcf7a6do.com</code>
+- ➕ <code>domain:xn--80asehdb</code>
+- ➕ <code>domain:xn--80aswg</code>
+- ➕ <code>domain:xn--90ab.com</code>
+- ➕ <code>domain:xn--90aifd0az.shop</code>
+- ➕ <code>domain:xn--b1aechhj6bof8g5a.site</code>
+- ➕ <code>domain:xn--c1avg</code>
+- ➕ <code>domain:xn--d1abkf4ap.fun</code>
+- ➕ <code>domain:xn--d1acj3b</code>
+- ➕ <code>domain:xn--e1adjldbbpv.xn--90ais</code>
+- ➕ <code>domain:xn--h1ao.site</code>
+- ➕ <code>domain:xn--p1acf</code>
+- ➕ <code>domain:xn--p1ai</code>
+- ➕ <code>domain:ya.cc</code>
+- ➕ <code>domain:yadi.sk</code>
+- ➕ <code>domain:yads.tech [attrs: ads=bool:True]</code>
+- ➕ <code>domain:yandex</code>
+- ➕ <code>domain:yandex-ad.cn [attrs: cn=bool:True]</code>
+- ➕ <code>domain:yandex-bank.net</code>
+- ➕ <code>domain:yandex-team.com</code>
+- ➕ <code>domain:yandex.aero</code>
+- ➕ <code>domain:yandex.asia</code>
+- ➕ <code>domain:yandex.az</code>
+- ➕ <code>domain:yandex.by</code>
+- ➕ <code>domain:yandex.cloud</code>
+- ➕ <code>domain:yandex.co.il</code>
+- ➕ <code>domain:yandex.com</code>
+- ➕ <code>domain:yandex.com.am</code>
+- ➕ <code>domain:yandex.com.ge</code>
+- ➕ <code>domain:yandex.com.tr</code>
+- ➕ <code>domain:yandex.com.ua</code>
+- ➕ <code>domain:yandex.de</code>
+- ➕ <code>domain:yandex.ee</code>
+- ➕ <code>domain:yandex.eu</code>
+- ➕ <code>domain:yandex.fi</code>
+- ➕ <code>domain:yandex.fr</code>
+- ➕ <code>domain:yandex.it</code>
+- ➕ <code>domain:yandex.jobs</code>
+- ➕ <code>domain:yandex.kg</code>
+- ➕ <code>domain:yandex.kz</code>
+- ➕ <code>domain:yandex.lt</code>
+- ➕ <code>domain:yandex.lv</code>
+- ➕ <code>domain:yandex.market</code>
+- ➕ <code>domain:yandex.md</code>
+- ➕ <code>domain:yandex.mobi</code>
+- ➕ <code>domain:yandex.net</code>
+- ➕ <code>domain:yandex.org</code>
+- ➕ <code>domain:yandex.pl</code>
+- ➕ <code>domain:yandex.pro</code>
+- ➕ <code>domain:yandex.st</code>
+- ➕ <code>domain:yandex.sx</code>
+- ➕ <code>domain:yandex.taxi</code>
+- ➕ <code>domain:yandex.tj</code>
+- ➕ <code>domain:yandex.tm</code>
+- ➕ <code>domain:yandex.tr</code>
+- ➕ <code>domain:yandex.travel</code>
+- ➕ <code>domain:yandex.ua</code>
+- ➕ <code>domain:yandex.uz</code>
+- ➕ <code>domain:yandexadexchange.net</code>
+- ➕ <code>domain:yandexcloud.net</code>
+- ➕ <code>domain:yandexcom.net</code>
+- ➕ <code>domain:yandexdataschool.com</code>
+- ➕ <code>domain:yandexgo.com</code>
+- ➕ <code>domain:yandexmetrica.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>domain:yandexwebcache.net</code>
+- ➕ <code>domain:yango-ads.com [attrs: ads=bool:True]</code>
+- ➕ <code>domain:yango-b2b.com</code>
+- ➕ <code>domain:yango-team.com</code>
+- ➕ <code>domain:yango-tech.com</code>
+- ➕ <code>domain:yango.africa</code>
+- ➕ <code>domain:yango.ao</code>
+- ➕ <code>domain:yango.bh</code>
+- ➕ <code>domain:yango.co.il</code>
+- ➕ <code>domain:yango.com</code>
+- ➕ <code>domain:yango.fi</code>
+- ➕ <code>domain:yango.qa</code>
+- ➕ <code>domain:yango.taxi</code>
+- ➕ <code>domain:yango.tech</code>
+- ➕ <code>domain:yangofellowship.com</code>
+- ➕ <code>domain:yaplakal.com</code>
+- ➕ <code>domain:yastat.net</code>
+- ➕ <code>domain:yastatic.net</code>
+- ➕ <code>domain:yclients.com</code>
+- ➕ <code>domain:ydb.tech</code>
+- ➕ <code>domain:yndx.net</code>
+- ➕ <code>domain:youla.io</code>
+- ➕ <code>domain:zvuk-b2b.com</code>
+- ➕ <code>domain:zvuk.com</code>
+- ➕ <code>full:adblogger.vk.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:ads.dahlmessenger.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:ads.icq.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:ads.vk.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:ads.yandex.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:ads.yango.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:adsapp.dahlmessenger.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:adsapp.stage.telega.info [attrs: ads=bool:True]</code>
+- ➕ <code>full:adsapp.telega.info [attrs: ads=bool:True]</code>
+- ➕ <code>full:alt-r.my.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:analytics.mobile.yandex.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:clck.yandex.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:clck.yandex.net [attrs: ads=bool:True]</code>
+- ➕ <code>full:clck.yango.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:error-tracking.megamarket.tech [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:kp-config-smart-tv.akamaized.net</code>
+- ➕ <code>full:kp-configs-smart-tv.s3.eu-central-1.amazonaws.com</code>
+- ➕ <code>full:mc.yandex.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:mc.yandex.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:mc.yango.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:mvideo.edna.io</code>
+- ➕ <code>full:pixel.yandex.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:r0.mradx.net [attrs: ads=bool:True]</code>
+- ➕ <code>full:sentry-ng.g.smailru.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:sentry.dev-my.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:sentry.dev-my.games [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:sentry.kontur.host [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:sentry.sberauto.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:sentry.viqeo.tv [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:srch-telemeter10.g.smailru.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:stacks.vk-portal.net [attrs: ads=bool:True]</code>
+- ➕ <code>full:stats.dahlmessenger.com [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:stats.dev.telega.info [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:stats.telega.info [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:stats.vk-portal.net [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:target.vk.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:tracing-http.megamarket.tech [attrs: ads=bool:True, telemetry=bool:True]</code>
+- ➕ <code>full:xapi.ozon.by [attrs: ads=bool:True]</code>
+- ➕ <code>full:xapi.ozon.com [attrs: ads=bool:True]</code>
+- ➕ <code>full:xapi.ozon.com.by [attrs: ads=bool:True]</code>
+- ➕ <code>full:xapi.ozon.com.kz [attrs: ads=bool:True]</code>
+- ➕ <code>full:xapi.ozon.kz [attrs: ads=bool:True]</code>
+- ➕ <code>full:xapi.ozonru.me [attrs: ads=bool:True]</code>
+
+</details>
+
+Изменение типа или атрибутов правила отображается как удаление старой записи и добавление новой.
+

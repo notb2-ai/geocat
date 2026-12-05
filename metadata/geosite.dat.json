@@ -29,9 +29,9 @@
     "headhunter",
     "skyeng"
   ],
-  "source_bytes": 91434666,
-  "output_bytes": 78834,
-  "output_sha256": "db6ca86c1cae2c79e844c6061ffa4dbd9ec9368176b855c66d890ff33738ee3f",
+  "source_bytes": 91728567,
+  "output_bytes": 93186,
+  "output_sha256": "8726ca56c44dfba060cd2885e5c25e4805d7103a9587719f73d0703e69790573",
   "manual_domains": [
     "dom.ru",
     "beeline.ru",
@@ -108,11 +108,11 @@
     "paylate.ru"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612041815",
-  "published_at": "2026-12-04T18:16:23Z",
-  "source_sha256": "6f8263d1375eff2191b44d6f94e3a5adbe4c18700b6c47dfad7d8f9a4e0b169a",
-  "source_asset_id": 833388229,
-  "builder_sha256": "d65481ec1618702dcc0d1c6311aa352608f9743a13102946cc20b3bf4028f3e4",
+  "release_tag": "202612051228",
+  "published_at": "2026-12-05T12:29:10Z",
+  "source_sha256": "1268c38b0d4ac4d30ee7186608b3d542743d3b751c35f37da03bf00213673e34",
+  "source_asset_id": 836608117,
+  "builder_sha256": "4be6f0eb9cb219d1144138c98b72e6202b4b33650408eb6cfcc6d15e45c419b3",
   "category_counts": {
     "ru-available-only-inside": 434,
     "category-bank-ru": 359,
@@ -141,7 +141,8 @@
     "sber": 100,
     "headhunter": 8,
     "skyeng": 2,
-    "geocat-ru": 2069
+    "geocat-ru": 2069,
+    "geocat-tld": 738
   },
-  "rule_count": 4132
+  "rule_count": 4870
 }
