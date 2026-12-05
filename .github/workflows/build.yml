@@ -98,12 +98,15 @@ jobs:
           printf '%s  %s\n' "$SING_BOX_SHA256" "$package" | sha256sum --check
           tar -xzf "$package" -C "$RUNNER_TEMP" "$archive/sing-box"
           python3 -m scripts.build_sing_box "$RUNNER_TEMP/$archive/sing-box"
+      - name: Собрать индекс проверки доменов
+        run: python3 -m scripts.build_domain_index
       - name: Опубликовать базы и отчёт
         id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f geosite.dat geoip.dat STATUS.md README.md metadata/geosite.dat.json metadata/geoip.dat.json metadata/status.json config/geosite-categories.txt config/geoip-categories.txt config/geocat-ru-domains.txt
+          git add -f metadata/domain-index.json
           git add -A -f -- sing-box/
           if git diff --cached --quiet; then
             echo "Результат уже опубликован."
