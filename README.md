@@ -108,7 +108,7 @@ GitHub Actions проверяет новые базы ежедневно в 16:1
 
 <!-- categories:start -->
 <details>
-<summary>GeoSite — категорий: 33 — показать список</summary>
+<summary>GeoSite — категорий: 28 — показать список</summary>
 
 ```text
 ru-available-only-inside
@@ -118,20 +118,13 @@ category-retail-ru
 category-entertainment-ru
 yandex
 mailru-group
-category-ai-ru
 category-medicine-ru
 category-travel-ru
 megafon
 mts-ru
 rostelecom
-t2-ru
-category-forums-ru
 category-tech-media-ru
-category-education-ru
-category-media-ru
 regru
-nic-ru
-2gis
 cdek
 kontur
 bitrix
@@ -142,6 +135,8 @@ timeweb
 selectel
 beget
 myoffice-ru
+gismeteo
+whoosh
 geocat-ru
 geocat-tld
 ```
@@ -159,14 +154,10 @@ ru
 </details>
 
 <details>
-<summary>Ручные домены geocat-ru — 77</summary>
+<summary>Ручные домены geocat-ru — 25</summary>
 
 ```text
-dom.ru
-beeline.ru
 pachca.com
-qplus.ru
-tengri-retreat.ru
 tinkoff.com
 wildberries.com
 skyeng.net
@@ -178,67 +169,19 @@ hh.com
 superjob.com
 skillbox.com
 geekbrains.com
-superjob.ru
 netmonet.co
-mironline.ru
-privetmir.ru
-vamprivet.ru
-cbrpay.ru
-mir-platform.ru
-cloudtips.ru
 vtb.tips
-2tip.ru
-tipsta.ru
-spasibomir.ru
 tips.tips
-kleek.ru
 eatandsplit.com
-paymo.ru
-saby.ru
-sbtips.ru
-payanyway.ru
-cloudpayments.ru
-robokassa.ru
 robokassa.com
-unitpay.ru
 unitpay.money
-uniteller.ru
-paykeeper.ru
-paymaster.ru
 payselection.com
 payture.com
-platron.ru
-assist.ru
-paysecure.ru
-payonline.ru
 payonlinesystem.com
-payonline-sbp.ru
-paygine.ru
 paygine.com
-methodpay.ru
 mandarin.io
-prodamus.ru
-payform.ru
-arsenalpay.ru
-intellectmoney.ru
-ckassa.ru
-impay.ru
-invoicebox.ru
-mixplat.ru
-cdekpay.ru
-life-pay.ru
-gateline.ru
-lava.ru
 w1.money
-podeli.ru
-platichastyami.ru
-plait.ru
-mokka.ru
-paylate.ru
-rigla.ru
 101hotels.com
-banki.ru
-finuslugi.ru
 ```
 
 </details>

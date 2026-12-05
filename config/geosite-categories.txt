@@ -5,20 +5,13 @@ category-retail-ru
 category-entertainment-ru
 yandex
 mailru-group
-category-ai-ru
 category-medicine-ru
 category-travel-ru
 megafon
 mts-ru
 rostelecom
-t2-ru
-category-forums-ru
 category-tech-media-ru
-category-education-ru
-category-media-ru
 regru
-nic-ru
-2gis
 cdek
 kontur
 bitrix
@@ -29,3 +22,5 @@ timeweb
 selectel
 beget
 myoffice-ru
+gismeteo
+whoosh
