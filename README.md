@@ -1,6 +1,6 @@
 # GeoCat 🐈
 
-Компактные базы GeoSite и GeoIP для v2rayNG и общий набор правил для sing-box на основе RunetFreedom.
+Компактные базы GeoSite и GeoIP для v2rayNG и два набора правил для sing-box на основе RunetFreedom.
 
 Выбранные категории сохранены без изменения содержимого.
 
@@ -14,6 +14,7 @@
 
 [![GeoSite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnotb2-ai%2Fgeocat%2Fmain%2Fmetadata%2Fgeosite.dat.json&query=%24.rule_count&label=GeoSite&suffix=%20rules&color=blue)](https://github.com/notb2-ai/geocat/blob/main/metadata/geosite.dat.json)
 [![GeoCat RU](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnotb2-ai%2Fgeocat%2Fmain%2Fmetadata%2Fgeosite.dat.json&query=%24.category_counts%5B%22geocat-ru%22%5D&label=GeoCat%20RU&suffix=%20rules&color=blue)](https://github.com/notb2-ai/geocat/blob/main/metadata/geosite.dat.json)
+[![GeoCat TLD](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnotb2-ai%2Fgeocat%2Fmain%2Fmetadata%2Fgeosite.dat.json&query=%24.category_counts%5B%22geocat-tld%22%5D&label=GeoCat%20TLD&suffix=%20rules&color=blue)](https://github.com/notb2-ai/geocat/blob/main/metadata/geosite.dat.json)
 [![GeoIP](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnotb2-ai%2Fgeocat%2Fmain%2Fmetadata%2Fgeoip.dat.json&query=%24.rule_count&label=GeoIP&suffix=%20CIDR&color=blue)](https://github.com/notb2-ai/geocat/blob/main/metadata/geoip.dat.json)
 [![GeoSite Size](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnotb2-ai%2Fgeocat%2Fmain%2Fmetadata%2Fgeosite.dat.json&query=%24.output_bytes&label=GeoSite%20Size&suffix=%20B&color=blue)](https://github.com/notb2-ai/geocat/blob/main/geosite.dat)
 [![GeoIP Size](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnotb2-ai%2Fgeocat%2Fmain%2Fmetadata%2Fgeoip.dat.json&query=%24.output_bytes&label=GeoIP%20Size&suffix=%20B&color=blue)](https://github.com/notb2-ai/geocat/blob/main/geoip.dat)
@@ -48,11 +49,18 @@ https://raw.githubusercontent.com/notb2-ai/geocat/main/geoip.dat
 
 ## Подключить в sing-box
 
-- [geocat-ru.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs) собирается из категории `geocat-ru` в `geosite.dat` и включает все выбранные доменные категории и ручные домены GeoCat.
-- [geocat-tld.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-tld.srs) собирается из категории `geocat-tld`. Этот набор включает 11 фиксированных зон и правила GeoCat за их пределами. При переключении профиля обнови URL и, если меняешь тег набора, ссылки на него в правилах маршрутизации и DNS.
+Каждый SRS собирается из одноимённой категории в `geosite.dat`. [Состав категорий](#категории-в-маршрутах)
+
+**Основной GeoCat · [geocat-ru.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs)**
 
 ```text
 https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs
+```
+
+**GeoCat с покрытием 11 зон · [geocat-tld.srs](https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-tld.srs)**
+
+```text
+https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-tld.srs
 ```
 
 Добавь набор в `route.rule_set`, а правила из примера — в `route.rules` перед общим правилом отправки трафика в прокси. Оба правила используют существующий выход с тегом `direct`.
@@ -86,6 +94,8 @@ https://raw.githubusercontent.com/notb2-ai/geocat/main/sing-box/geocat-ru.srs
   }
 }
 ```
+
+В примере используется `geocat-ru`. Чтобы выбрать `geocat-tld`, замени `url` записи в `route.rule_set`. Если поменяешь и `tag` на `geocat-tld`, обнови ссылки на этот тег в `route.rules` и, если они есть, в `dns.rules`.
 
 С `update_interval: "12h"` sing-box проверяет обновления набора каждые 12 часов. GitHub Actions публикует свежую версию по своему расписанию. [Документация sing-box](https://sing-box.sagernet.org/configuration/rule-set/)
 
@@ -230,15 +240,21 @@ paylate.ru
 
 ### Категории в маршрутах
 
-В поле Domain можно указать весь набор GeoCat одной строкой или выбрать отдельную категорию:
+В поле **Domain** можно выбрать один из двух наборов GeoCat или указать отдельную исходную категорию.
+
+**Основной GeoCat** объединяет доменные правила из выбранных категорий GeoSite и ручного списка. Одинаковые записи объединяются, а исходные категории доступны отдельно в `geosite.dat`.
 
 ```text
 geosite:geocat-ru
 ```
 
-`geocat-ru` объединяет все выбранные категории GeoSite и дополнительные доменные правила. Каждая исходная категория доступна отдельно.
+**GeoCat с покрытием зон** включает все домены в 11 фиксированных зонах и правила из `geocat-ru` за их пределами. Точные домены и доменные суффиксы, уже покрытые этими зонами, исключаются из `geocat-tld`, в том числе из ручного списка.
 
-`geocat-tld` содержит суффиксы `.ru`, `.su`, `.рф`, `.moscow`, `.москва`, `.tatar`, `.онлайн`, `.сайт`, `.орг`, `.дети`, `.рус` и остальные правила из `geocat-ru`. При сборке точные домены и доменные суффиксы, уже покрытые этими зонами, исключаются из `geocat-tld`. Обе категории и оба SRS обновляются в одном запуске.
+```text
+geosite:geocat-tld
+```
+
+Фиксированные зоны — `.ru`, `.su`, `.рф`, `.moscow`, `.москва`, `.tatar`, `.онлайн`, `.сайт`, `.орг`, `.дети` и `.рус`. Обе категории и оба SRS обновляются в одном запуске.
 
 Направления direct/proxy/block задаются в клиенте. Все категории, используемые его правилами, должны присутствовать в соответствующей базе.
 
