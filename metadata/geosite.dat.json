@@ -28,9 +28,9 @@
     "gismeteo",
     "whoosh"
   ],
-  "source_bytes": 91728567,
+  "source_bytes": 91737082,
   "output_bytes": 77183,
-  "output_sha256": "368f1b19a1272f707f1482ff6e948be96913febc892fa5b463d53c633638dfa6",
+  "output_sha256": "b9ae8c745a158edcaf3ff45afd050306463ca546a6ca2d889dd985302789a1c7",
   "manual_domains": [
     "pachca.com",
     "tinkoff.com",
@@ -59,10 +59,10 @@
     "101hotels.com"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612051228",
-  "published_at": "2026-12-05T12:29:10Z",
-  "source_sha256": "1268c38b0d4ac4d30ee7186608b3d542743d3b751c35f37da03bf00213673e34",
-  "source_asset_id": 836608117,
+  "release_tag": "202612061225",
+  "published_at": "2026-12-06T12:26:04Z",
+  "source_sha256": "15ae00ab0b15d3d835a71ff9a55d26a39da50e66affa35af81692ceb292b6b78",
+  "source_asset_id": 840840916,
   "builder_sha256": "93957f2508b30f7f00556e46cae7501381ea00423e4a497cdd8e08e7582bf544",
   "category_counts": {
     "ru-available-only-inside": 434,
