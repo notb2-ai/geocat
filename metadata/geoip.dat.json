@@ -1,17 +1,17 @@
 {
-  "source_categories": 266,
+  "source_categories": 267,
   "selected_categories": [
     "private",
     "ru"
   ],
-  "source_bytes": 17878514,
+  "source_bytes": 18096396,
   "output_bytes": 401586,
   "output_sha256": "6ac405c6e12c224be9c5c03d56674b5cbbb6fea35ccdf074e725150090c15f65",
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612100953",
-  "published_at": "2026-12-10T09:54:19Z",
-  "source_sha256": "50f3f2d7d220fb94ad646bec4a71bb242054648e0c9dfb028efdb20e9d8114f7",
-  "source_asset_id": 859716790,
+  "release_tag": "202612120243",
+  "published_at": "2026-12-12T02:44:41Z",
+  "source_sha256": "720f445d609ab608ec4d8ec8856496a119683deedec33ecf7d9e40cfaba49ccf",
+  "source_asset_id": 868295209,
   "builder_sha256": "93957f2508b30f7f00556e46cae7501381ea00423e4a497cdd8e08e7582bf544",
   "category_counts": {
     "private": 28,
