@@ -28,9 +28,9 @@
     "gismeteo",
     "whoosh"
   ],
-  "source_bytes": 93324904,
-  "output_bytes": 77183,
-  "output_sha256": "9f19b0bbb6070a3d1cb6e31b96939d20de2b92d25217b301e1c030209c08db7c",
+  "source_bytes": 93373332,
+  "output_bytes": 77302,
+  "output_sha256": "da82da3e77adb33e744ef0a29630dfd77ff0c00adeb19305fa0cd4edf991e6c1",
   "manual_domains": [
     "pachca.com",
     "tinkoff.com",
@@ -59,14 +59,14 @@
     "101hotels.com"
   ],
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612140115",
-  "published_at": "2026-12-14T01:15:52Z",
-  "source_sha256": "7943ea9306b2c11fc7b5759365e516534a703556b6276205a24845ec90bc683a",
-  "source_asset_id": 877206988,
+  "release_tag": "202612141954",
+  "published_at": "2026-12-14T19:55:20Z",
+  "source_sha256": "4bc8b06c0e57bac9970e33d687a1a82539e6ad0b44155c960bcba874c244cd9f",
+  "source_asset_id": 881463490,
   "builder_sha256": "93957f2508b30f7f00556e46cae7501381ea00423e4a497cdd8e08e7582bf544",
   "category_counts": {
     "ru-available-only-inside": 434,
-    "category-bank-ru": 359,
+    "category-bank-ru": 362,
     "category-ecommerce-ru": 201,
     "category-retail-ru": 82,
     "category-entertainment-ru": 35,
@@ -91,19 +91,19 @@
     "myoffice-ru": 2,
     "gismeteo": 7,
     "whoosh": 2,
-    "geocat-ru": 1714,
-    "geocat-tld": 591
+    "geocat-ru": 1717,
+    "geocat-tld": 592
   },
-  "rule_count": 4209,
+  "rule_count": 4216,
   "semantic_optimization": {
     "geocat-ru": {
-      "before": 1929,
-      "before_semantic": 1877,
+      "before": 1932,
+      "before_semantic": 1880,
       "records_with_removed_attributes": 166,
       "removed_attributes": 215,
       "covered_by_fixed_tld": 0,
-      "reduction_percent": 11.15,
-      "after": 1714,
+      "reduction_percent": 11.13,
+      "after": 1717,
       "identical_duplicates": 52,
       "removed_root_domain": 46,
       "removed_full": 117,
@@ -111,13 +111,13 @@
       "equivalence": "verified"
     },
     "geocat-tld": {
-      "before": 1940,
-      "before_semantic": 648,
+      "before": 1943,
+      "before_semantic": 649,
       "records_with_removed_attributes": 166,
       "removed_attributes": 215,
-      "covered_by_fixed_tld": 1240,
-      "reduction_percent": 69.54,
-      "after": 591,
+      "covered_by_fixed_tld": 1242,
+      "reduction_percent": 69.53,
+      "after": 592,
       "identical_duplicates": 52,
       "removed_root_domain": 17,
       "removed_full": 40,
@@ -127,27 +127,27 @@
   },
   "sing_box": {
     "geocat-ru": {
-      "dat_rules": 1714,
-      "srs_rules": 1714,
+      "dat_rules": 1717,
+      "srs_rules": 1717,
       "rule_counts": {
         "domain": 5,
-        "domain_suffix": 1709
+        "domain_suffix": 1712
       },
-      "bytes": 11170,
-      "sha256": "7c404b81add03f210b48eb310bdb0b175123a44c84750cb0f03825eb18452e8c",
+      "bytes": 11190,
+      "sha256": "c0a51b1f5c8ba1dcec1adff6c6a66c94c4df19b73f88e06ff819522937aa1694",
       "version": 2,
       "equivalence": "verified",
       "representation_changed": false
     },
     "geocat-tld": {
-      "dat_rules": 591,
-      "srs_rules": 591,
+      "dat_rules": 592,
+      "srs_rules": 592,
       "rule_counts": {
         "domain": 3,
-        "domain_suffix": 588
+        "domain_suffix": 589
       },
-      "bytes": 4546,
-      "sha256": "4623bc18a37e78eb7c91e63e889c85456b213943d7a861373fcf202ca6202d1f",
+      "bytes": 4585,
+      "sha256": "d48ba88a2d546e2ca9f39ede87c14063dc8561269f1e552d2d734f6734b80d1e",
       "version": 2,
       "equivalence": "verified",
       "representation_changed": false

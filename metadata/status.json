@@ -1,43 +1,43 @@
 {
-  "checked_at": "2026-12-14T04:22:40+00:00",
-  "checked_at_moscow": "14.12.2026 07:22:40 МСК",
-  "release": "202612140115",
-  "seconds": 4.473,
+  "checked_at": "2026-12-15T10:47:06+00:00",
+  "checked_at_moscow": "15.12.2026 13:47:06 МСК",
+  "release": "202612141954",
+  "seconds": 5.894,
   "files": [
     {
       "file": "geosite.dat",
       "state": "updated",
-      "previous_release": "202612121847",
-      "release": "202612140115",
-      "previous_sha256": "b9eb46d473bee1190c7e41aa55e9d561524a57b6d5d54388509ab7ce0cd02f12",
-      "sha256": "9f19b0bbb6070a3d1cb6e31b96939d20de2b92d25217b301e1c030209c08db7c",
-      "bytes": 77183,
-      "rules": 4209,
+      "previous_release": "202612140115",
+      "release": "202612141954",
+      "previous_sha256": "9f19b0bbb6070a3d1cb6e31b96939d20de2b92d25217b301e1c030209c08db7c",
+      "sha256": "da82da3e77adb33e744ef0a29630dfd77ff0c00adeb19305fa0cd4edf991e6c1",
+      "bytes": 77302,
+      "rules": 4216,
       "download_skipped": false,
-      "seconds": 4.092
+      "seconds": 4.852
     },
     {
       "file": "geoip.dat",
       "state": "source_updated",
-      "previous_release": "202612121847",
-      "release": "202612140115",
+      "previous_release": "202612140115",
+      "release": "202612141954",
       "previous_sha256": "6ac405c6e12c224be9c5c03d56674b5cbbb6fea35ccdf074e725150090c15f65",
       "sha256": "6ac405c6e12c224be9c5c03d56674b5cbbb6fea35ccdf074e725150090c15f65",
       "bytes": 401586,
       "rules": 25501,
       "download_skipped": false,
-      "seconds": 0.908
+      "seconds": 5.44
     }
   ],
   "semantic_optimization": {
     "geocat-ru": {
-      "before": 1929,
-      "before_semantic": 1877,
+      "before": 1932,
+      "before_semantic": 1880,
       "records_with_removed_attributes": 166,
       "removed_attributes": 215,
       "covered_by_fixed_tld": 0,
-      "reduction_percent": 11.15,
-      "after": 1714,
+      "reduction_percent": 11.13,
+      "after": 1717,
       "identical_duplicates": 52,
       "removed_root_domain": 46,
       "removed_full": 117,
@@ -45,13 +45,13 @@
       "equivalence": "verified"
     },
     "geocat-tld": {
-      "before": 1940,
-      "before_semantic": 648,
+      "before": 1943,
+      "before_semantic": 649,
       "records_with_removed_attributes": 166,
       "removed_attributes": 215,
-      "covered_by_fixed_tld": 1240,
-      "reduction_percent": 69.54,
-      "after": 591,
+      "covered_by_fixed_tld": 1242,
+      "reduction_percent": 69.53,
+      "after": 592,
       "identical_duplicates": 52,
       "removed_root_domain": 17,
       "removed_full": 40,
@@ -61,27 +61,27 @@
   },
   "sing_box": {
     "geocat-ru": {
-      "dat_rules": 1714,
-      "srs_rules": 1714,
+      "dat_rules": 1717,
+      "srs_rules": 1717,
       "rule_counts": {
         "domain": 5,
-        "domain_suffix": 1709
+        "domain_suffix": 1712
       },
-      "bytes": 11170,
-      "sha256": "7c404b81add03f210b48eb310bdb0b175123a44c84750cb0f03825eb18452e8c",
+      "bytes": 11190,
+      "sha256": "c0a51b1f5c8ba1dcec1adff6c6a66c94c4df19b73f88e06ff819522937aa1694",
       "version": 2,
       "equivalence": "verified",
       "representation_changed": false
     },
     "geocat-tld": {
-      "dat_rules": 591,
-      "srs_rules": 591,
+      "dat_rules": 592,
+      "srs_rules": 592,
       "rule_counts": {
         "domain": 3,
-        "domain_suffix": 588
+        "domain_suffix": 589
       },
-      "bytes": 4546,
-      "sha256": "4623bc18a37e78eb7c91e63e889c85456b213943d7a861373fcf202ca6202d1f",
+      "bytes": 4585,
+      "sha256": "d48ba88a2d546e2ca9f39ede87c14063dc8561269f1e552d2d734f6734b80d1e",
       "version": 2,
       "equivalence": "verified",
       "representation_changed": false
