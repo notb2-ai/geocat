@@ -1,6 +1,6 @@
 # GeoCat — статус обновлений
 
-Последняя успешная проверка: **16.12.2026 09:31:13 МСК**.
+Последняя успешная проверка: **17.12.2026 00:41:31 МСК**.
 
 | Файл | Статус |
 |---|---|
@@ -20,37 +20,7 @@
 
 ## 🔍 Что изменилось
 
-**`geosite.dat`**: добавлено **12**, удалено **0**.
-
-<details>
-<summary><code>timeweb</code>: +5 / −0 (было 5, стало 10)</summary>
-
-- ➕ <code>domain:timeweb.org</code>
-- ➕ <code>domain:tw1.ru</code>
-- ➕ <code>domain:tw1.su</code>
-- ➕ <code>domain:twc1.net</code>
-- ➕ <code>domain:webtm.ru</code>
-
-</details>
-
-<details>
-<summary><code>geocat-ru</code>: +5 / −0 (было 1717, стало 1722)</summary>
-
-- ➕ <code>domain:timeweb.org</code>
-- ➕ <code>domain:tw1.ru</code>
-- ➕ <code>domain:tw1.su</code>
-- ➕ <code>domain:twc1.net</code>
-- ➕ <code>domain:webtm.ru</code>
-
-</details>
-
-<details>
-<summary><code>geocat-tld</code>: +2 / −0 (было 592, стало 594)</summary>
-
-- ➕ <code>domain:timeweb.org</code>
-- ➕ <code>domain:twc1.net</code>
-
-</details>
+**`geosite.dat`**: бинарный файл изменился, но состав правил не изменился.
 
 Изменения типа и изменения атрибутов исходных категорий отображаются как удаление старой записи и добавление новой.
 
