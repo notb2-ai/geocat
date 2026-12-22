@@ -1,6 +1,6 @@
 # GeoCat — статус обновлений
 
-Последняя успешная проверка: **22.12.2026 00:39:04 МСК**.
+Последняя успешная проверка: **22.12.2026 22:54:04 МСК**.
 
 | Файл | Статус |
 |---|---|
@@ -20,28 +20,7 @@
 
 ## 🔍 Что изменилось
 
-**`geosite.dat`**: добавлено **3**, удалено **0**.
-
-<details>
-<summary><code>category-entertainment-ru</code>: +1 / −0 (было 35, стало 36)</summary>
-
-- ➕ <code>domain:volna.top</code>
-
-</details>
-
-<details>
-<summary><code>geocat-ru</code>: +1 / −0 (было 1722, стало 1723)</summary>
-
-- ➕ <code>domain:volna.top</code>
-
-</details>
-
-<details>
-<summary><code>geocat-tld</code>: +1 / −0 (было 594, стало 595)</summary>
-
-- ➕ <code>domain:volna.top</code>
-
-</details>
+**`geosite.dat`**: бинарный файл изменился, но состав правил не изменился.
 
 Изменения типа и изменения атрибутов исходных категорий отображаются как удаление старой записи и добавление новой.
 
