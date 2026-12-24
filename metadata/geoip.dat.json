@@ -4,19 +4,19 @@
     "private",
     "ru"
   ],
-  "source_bytes": 18146200,
-  "output_bytes": 402064,
-  "output_sha256": "bf0ba56642cc34ff8f7c51beea32729afddb9bf3998227a73ae529b466e2ee77",
+  "source_bytes": 18308939,
+  "output_bytes": 402478,
+  "output_sha256": "3721fd4a8216c7ca04b2e41f160ea5dd62de17e2e96d62b24851caed270061ad",
   "origin_repo": "runetfreedom/russia-v2ray-rules-dat",
-  "release_tag": "202612231042",
-  "published_at": "2026-12-23T10:43:00Z",
-  "source_sha256": "ce709bd5c41820a69b8b5d89585e681e79c70d10a74f84a9b4e46308b220d653",
-  "source_asset_id": 927405221,
+  "release_tag": "202612241049",
+  "published_at": "2026-12-24T10:50:15Z",
+  "source_sha256": "a60c87570bc047aa981be9123e4eb06965641e35b766374de261cedfd661a156",
+  "source_asset_id": 933944761,
   "builder_sha256": "93957f2508b30f7f00556e46cae7501381ea00423e4a497cdd8e08e7582bf544",
   "category_counts": {
     "private": 28,
-    "ru": 25492
+    "ru": 25537
   },
-  "rule_count": 25520,
+  "rule_count": 25565,
   "geoip_private_cidr_count": 28
 }
